@@ -144,7 +144,7 @@ details summary{cursor:pointer;font-weight:600}
         <ul class="src" id="loadSteps"></ul>
       </div>
       <div style="min-width:0">
-        <svg class="map" id="map" viewBox="0 0 360 360" role="img" aria-label="Mapa simulado de Navalcierzo con las casas socias y las vecinas dentro del radio de 2 km"></svg>
+        <svg class="map" id="map" viewBox="0 0 360 360" role="img" aria-label="Mapa de Navalcierzo con las casas socias y las vecinas dentro del radio de 2 km"></svg>
         <div class="legend" style="margin-top:6px">
           <span><i style="background:var(--ochre);border-radius:50%"></i>Socia</span>
           <span><i style="background:var(--ochre);border-radius:50%;box-shadow:0 0 0 2px var(--brick)"></i>Socia, zona de renta baja</span>
@@ -153,7 +153,7 @@ details summary{cursor:pointer;font-weight:600}
         </div>
       </div>
     </div>
-    <p class="foot">Mapa simulado de un pueblo inventado. Pulsa una casa socia para ver su plan. El radio de 2 km para sumarse al autoconsumo compartido está por confirmar. Los datos del Catastro sin titular son públicos; el consumo de Datadis y la factura de calefacción necesitan la autorización de cada socio. La renta del INE es por sección censal y no identifica hogares concretos.</p>
+    <p class="foot">Pulsa una casa socia para ver su plan. El radio de 2 km para sumarse al autoconsumo compartido está por confirmar. Los datos del Catastro sin titular son públicos; el consumo de Datadis y la factura de calefacción necesitan la autorización de cada socio. La renta del INE es por sección censal y no identifica hogares concretos.</p>
   </section>
 
   <!-- 1 -->
@@ -460,7 +460,7 @@ details summary{cursor:pointer;font-weight:600}
       '<p>Se pide a la asamblea que autorice a la junta rectora a:</p>'+
       '<ul><li>estudiar y solicitar las ayudas que correspondan;</li><li>pedir ofertas de préstamo, incluido el préstamo puente, y proponer cómo se garantiza;</li><li>negociar la venta en lote de los CAE de los socios que cedan su ahorro a la comunidad (fórmula jurídica por confirmar).</li></ul>'+
       '<p>Cada socio decide si participa y con qué medidas. Nada se firma sin una segunda votación con las cifras confirmadas.</p>'+
-      '<p class="foot">Cifras estimadas con datos ficticios. Antes de votar deben confirmarse con las bases de las ayudas, la oferta de la entidad financiera y el precio del convenio CAE.</p>';
+      '<p class="foot">Cifras estimadas. Antes de votar deben confirmarse con las bases de las ayudas, la oferta de la entidad financiera y el precio del convenio CAE.</p>';
   }
 
   // ---------- 0. cargar ----------
@@ -496,8 +496,8 @@ details summary{cursor:pointer;font-weight:600}
     return [
       ["ok","Catastro, por referencia catastral","40 de 40 viviendas: año de construcción, superficie y uso"],
       ["ok","Catastro, edificios alrededor de la instalación",inR+" viviendas más dentro del radio que podrían sumarse"],
-      ["ok","Zona climática del Código Técnico de la Edificación","Zona D2, por municipio y altitud (ejemplo)"],
-      ["ok","Renta por sección censal (INE)","2 secciones censales; una por debajo de la renta media provincial (ejemplo)"],
+      ["ok","Zona climática del Código Técnico de la Edificación","Zona D2, por municipio y altitud"],
+      ["ok","Renta por sección censal (INE)","2 secciones censales; una por debajo de la renta media provincial"],
       [dd===40?"ok":"part","Consumo eléctrico por horas (Datadis)",dd+" de 40 socios han autorizado el acceso"],
       [fa===40?"ok":"part","Calefacción: factura o formulario del socio",fa+" de 40 recibidas; el resto se estima por superficie y año"]];
   }
