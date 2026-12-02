@@ -328,6 +328,8 @@ details summary{cursor:pointer;font-weight:600}
     document.getElementById("muGo").addEventListener("click",function(){area.hidden=false;renderRoofs();area.scrollIntoView({behavior:"smooth",block:"start"});});
   }
   document.getElementById("muSearch").addEventListener("submit",function(e){e.preventDefault();renderSearch();});
+  document.getElementById("muQuery").value="";
+  window.addEventListener("pageshow",function(){document.getElementById("muQuery").value="";renderSearch();});
 
   // ---------- 1 ----------
   var showAll=false;
