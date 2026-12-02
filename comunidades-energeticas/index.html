@@ -102,6 +102,14 @@ details summary{cursor:pointer;font-weight:600}
 .src li small{color:var(--muted);font-size:13px}
 .src .st{font-weight:800}
 .src .st.ok{color:var(--oak)}.src .st.part{color:var(--ochre)}.src .st.wait{color:var(--muted)}
+.search{display:flex;gap:8px;flex-wrap:wrap}
+.search input{font:inherit;flex:1 1 220px;min-width:0;background:var(--surface);color:var(--ink);border:1px solid var(--ink);border-radius:3px;padding:7px 10px}
+.btn.solid{background:var(--ink);color:var(--surface)}
+.ficha{border:1px solid var(--line);border-left:4px solid var(--ochre);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.ficha dl{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:4px 12px;margin:0;font-size:14px}
+.ficha dt{color:var(--muted)}
+.ficha dd{margin:0}
+.ficha .srcs{font-size:12px;color:var(--muted)}
 .input-card{border:1px solid var(--line);border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .input-card div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .input-card span{color:var(--muted)}
@@ -132,7 +140,13 @@ details summary{cursor:pointer;font-weight:600}
   <!-- 0 -->
   <section class="panel" id="v-cargar" role="tabpanel">
     <h2>Cargar la comunidad</h2>
-    <p class="lead">La comunidad aporta dos datos que ya tiene: dónde está su instalación compartida y la lista de socios del acuerdo de reparto. RetroFin completa el resto con el Catastro y otras fuentes públicas y, con permiso de cada socio, con su consumo eléctrico.</p>
+    <form class="search" id="ceSearch" role="search">
+      <label for="ceQuery" class="hide-sm" style="align-self:center;color:var(--muted);font-size:13px">Buscar</label>
+      <input id="ceQuery" type="search" value="Navalcierzo" placeholder="Nombre, NIF o municipio de la comunidad" autocomplete="off">
+      <button class="btn solid" type="submit">Buscar</button>
+    </form>
+    <div id="ceResult"></div>
+    <p class="lead">Después, la comunidad aporta la lista de socios del acuerdo de reparto. RetroFin completa el resto con el Catastro y otras fuentes públicas y, con permiso de cada socio, con su consumo eléctrico.</p>
     <div class="grid cols-2">
       <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
         <div class="input-card">
@@ -144,7 +158,7 @@ details summary{cursor:pointer;font-weight:600}
         <ul class="src" id="loadSteps"></ul>
       </div>
       <div style="min-width:0">
-        <svg class="map" id="map" viewBox="0 0 360 360" role="img" aria-label="Mapa de Navalcierzo con las casas socias y las vecinas dentro del radio de 2 km"></svg>
+        <svg class="map" id="map" viewBox="0 0 360 360" role="img" aria-label="Mapa de Navalcierzo con las casas socias y las vecinas dentro del radio de proximidad"></svg>
         <div class="legend" style="margin-top:6px">
           <span><i style="background:var(--ochre);border-radius:50%"></i>Socia</span>
           <span><i style="background:var(--ochre);border-radius:50%;box-shadow:0 0 0 2px var(--brick)"></i>Socia, zona de renta baja</span>
@@ -153,7 +167,7 @@ details summary{cursor:pointer;font-weight:600}
         </div>
       </div>
     </div>
-    <p class="foot">Pulsa una casa socia para ver su plan. El radio de 2 km para sumarse al autoconsumo compartido está por confirmar. Los datos del Catastro sin titular son públicos; el consumo de Datadis y la factura de calefacción necesitan la autorización de cada socio. La renta del INE es por sección censal y no identifica hogares concretos.</p>
+    <p class="foot">Pulsa una casa socia para ver su plan. La demo usa un radio de 2 km; el Real Decreto 1065/2026 fija la distancia según la población del municipio y hay que comprobarla en cada caso. Los datos del Catastro sin titular son públicos; el consumo de Datadis y la factura de calefacción necesitan la autorización de cada socio. La renta del INE es por sección censal y no identifica hogares concretos.</p>
   </section>
 
   <!-- 1 -->
@@ -510,12 +524,35 @@ details summary{cursor:pointer;font-weight:600}
       return '<li><span class="st '+cls+'">'+ic+'</span><span><b>'+x[1]+'</b><small>'+(done?x[2]:"Pendiente")+'</small></span></li>';}).join("");
     drawMap(upTo);
   }
-  document.getElementById("loadBtn").addEventListener("click",function(){
+  function runLoad(){
     clearInterval(loadTimer);
     if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){renderCargar(6);return;}
     var i=0; renderCargar(0);
     loadTimer=setInterval(function(){i++;renderCargar(i);if(i>=6)clearInterval(loadTimer);},500);
-  });
+  }
+  document.getElementById("loadBtn").addEventListener("click",runLoad);
+
+  // buscador de comunidades
+  var norm=function(t){return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\s.\-]/g,"");};
+  function renderSearch(){
+    var q=norm(document.getElementById("ceQuery").value), out=document.getElementById("ceResult");
+    if(!q){out.innerHTML="";return;}
+    var hit=q.length>=3&&("comunidadenergeticadenavalcierzo".indexOf(q)>=0||"navalcierzo".indexOf(q)>=0||/^[fg]\d{8}$/.test(q));
+    if(!hit){
+      out.innerHTML='<div class="ficha" style="border-left-color:var(--muted)"><b>No aparece en las listas públicas</b><span style="font-size:14px">Se puede dar de alta a mano con el nombre, el NIF y la dirección de la instalación.</span></div>';
+      return;
+    }
+    out.innerHTML='<div class="ficha"><b>Comunidad Energética de Navalcierzo, S. Coop.</b>'+
+      '<dl><dt>Forma jurídica</dt><dd>Cooperativa, constituida en 2023</dd>'+
+      '<dt>Municipio</dt><dd>Navalcierzo, 1.180 habitantes</dd>'+
+      '<dt>Ayuda IDAE</dt><dd>Beneficiaria de CE Implementa: autoconsumo compartido</dd>'+
+      '<dt>Instalación</dt><dd>Cubierta del polideportivo, 100 kWp, situada en el Catastro</dd></dl>'+
+      '<div class="srcs">Fuentes: listado del Observatorio Energía Común, visor de comunidades del IDAE, registro de cooperativas y Catastro.</div>'+
+      '<button class="btn solid" type="button" id="ceLoad">Cargar esta comunidad</button></div>';
+    document.getElementById("ceLoad").addEventListener("click",function(){runLoad();document.getElementById("loadSteps").scrollIntoView({behavior:"smooth",block:"start"});});
+  }
+  document.getElementById("ceSearch").addEventListener("submit",function(e){e.preventDefault();renderSearch();});
+  renderSearch();
 
   // ---------- navegación ----------
   var views=["cargar","socios","vivienda","plan","cae","asamblea"];
