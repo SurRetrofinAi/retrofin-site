@@ -558,6 +558,8 @@ details summary{cursor:pointer;font-weight:600}
     document.getElementById("ceLoad").addEventListener("click",function(){document.getElementById("loadArea").hidden=false;runLoad();document.getElementById("loadSteps").scrollIntoView({behavior:"smooth",block:"start"});});
   }
   document.getElementById("ceSearch").addEventListener("submit",function(e){e.preventDefault();renderSearch();});
+  document.getElementById("ceQuery").value="";
+  window.addEventListener("pageshow",function(){document.getElementById("ceQuery").value="";renderSearch();});
   renderSearch();
 
   // ---------- navegación ----------
