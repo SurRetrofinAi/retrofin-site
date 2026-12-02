@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>RetroFin Crear Comunidad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: ficha técnica de oficina municipal, columna izquierda ancha, pestañas como carpetas de expediente */
+:root{
+  --bg:#ECEFEE; --surface:#FFFFFF; --line:#C9D1D0; --ink:#1F2A2E; --muted:#5B6B70;
+  --slate:#3F5560; --ochre:#A86A12; --ochre-soft:#F3E3C4; --oak:#4F6B3A; --oak-soft:#DDE7D3; --brick:#9C3F2A; --brick-soft:#F1DAD3;
+  --display:"Overpass",system-ui,sans-serif; --body:"Overpass",system-ui,sans-serif; --mono:"Overpass Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12191C; --surface:#1A2428; --line:#2E3C41; --ink:#E4E9E7; --muted:#9AAAAE;
+  --slate:#9FB6C0; --ochre:#E0A84A; --ochre-soft:#3A2E1A; --oak:#9BBF78; --oak-soft:#243320; --brick:#E08A73; --brick-soft:#3B221C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12191C; --surface:#1A2428; --line:#2E3C41; --ink:#E4E9E7; --muted:#9AAAAE;
+  --slate:#9FB6C0; --ochre:#E0A84A; --ochre-soft:#3A2E1A; --oak:#9BBF78; --oak-soft:#243320; --brick:#E08A73; --brick-soft:#3B221C; color-scheme:dark}
+*{box-sizing:border-box}
+img{max-width:100%}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.demo-note{font-size:13px;color:var(--brick);background:var(--brick-soft);padding:8px 12px;border-radius:4px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(24px,4vw,34px);line-height:1.1;margin:2px 0 0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:800;font-size:21px;margin:0;text-wrap:balance}
+h3{font-size:15px;margin:0;font-weight:800}
+.meta{font-family:var(--mono);font-size:13px;color:var(--muted);text-align:right}
+nav{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line)}
+nav button{font:inherit;font-weight:600;background:none;border:1px solid transparent;border-bottom:none;color:var(--muted);padding:8px 10px;cursor:pointer;white-space:nowrap;border-radius:4px 4px 0 0}
+nav button[aria-selected="true"]{background:var(--surface);border-color:var(--line);color:var(--ink);margin-bottom:-1px}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,tr:focus-visible{outline:2px solid var(--ochre);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.lead{color:var(--muted);max-width:68ch;margin:0}
+.grid{display:grid;gap:12px}
+.cols-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.fig{background:var(--surface);padding:10px 12px}
+.fig b{display:block;font-family:var(--mono);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.fig span{font-size:12px;color:var(--muted)}
+.fig.key b{color:var(--ochre)}
+.fig.bad b{color:var(--brick)}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr.row{cursor:pointer}
+tbody tr.row:hover{background:var(--bg)}
+tr.loses td{background:var(--brick-soft)}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:3px;font-weight:600;white-space:nowrap;margin:1px 0}
+.t-gasoleo,.t-butano{background:var(--ochre-soft);color:var(--ochre)}
+.t-lena{background:var(--brick-soft);color:var(--brick)}
+.t-bomba{background:var(--oak-soft);color:var(--oak)}
+.t-vuln{background:var(--brick-soft);color:var(--brick)}
+.yes{color:var(--oak);font-weight:800}
+.no{color:var(--brick);font-weight:800}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filters label{font-size:13px;color:var(--muted)}
+select,input[type=number]{font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:4px 6px;max-width:100%}
+input[type=number]{width:90px;font-family:var(--mono)}
+.measures{display:flex;flex-direction:column;gap:8px;min-width:0}
+.measure{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;border:1px solid var(--line);border-radius:4px;padding:10px 12px}
+.measure.off{opacity:.6}
+.measure small{display:block;color:var(--muted);font-size:13px}
+.measure .n{font-family:var(--mono);text-align:right;font-size:13px;white-space:nowrap}
+.verdict{padding:10px 12px;border-radius:4px;font-weight:600}
+.verdict.ok{background:var(--oak-soft);color:var(--oak)}
+.verdict.ko{background:var(--brick-soft);color:var(--brick)}
+.bar{height:22px;display:flex;border-radius:3px;overflow:hidden;background:var(--bg)}
+.bar div{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.compare .box{border:1px solid var(--line);border-radius:4px;padding:14px;min-width:0}
+.compare .box.big{border:2px solid var(--ochre)}
+.compare b.num{font-family:var(--mono);font-size:24px;display:block}
+.assump{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 18px;font-size:14px}
+.assump label{display:flex;justify-content:space-between;align-items:center;gap:8px}
+details summary{cursor:pointer;font-weight:600}
+.check{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.check li{display:flex;gap:8px;align-items:baseline}
+.check .pend{color:var(--ochre);font-weight:800}
+.sheet{border:1px solid var(--ink);padding:20px;max-width:720px;display:flex;flex-direction:column;gap:12px}
+.sheet p{margin:0;max-width:66ch}
+.sheet ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.foot{font-size:12px;color:var(--muted);max-width:80ch;margin:0}
+.btn{font:inherit;font-weight:600;border:1px solid var(--ink);background:none;color:var(--ink);padding:6px 12px;border-radius:3px;cursor:pointer;align-self:flex-start}
+.map{width:100%;max-width:440px;display:block}
+.map .mem{cursor:pointer}
+.map text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+.src{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.src li{display:grid;grid-template-columns:22px 1fr;gap:6px;align-items:baseline}
+.src li b{display:block;font-size:14px}
+.src li small{color:var(--muted);font-size:13px}
+.src .st{font-weight:800}
+.src .st.ok{color:var(--oak)}.src .st.part{color:var(--ochre)}.src .st.wait{color:var(--muted)}
+.search{display:flex;gap:8px;flex-wrap:wrap}
+.search input{font:inherit;flex:1 1 220px;min-width:0;background:var(--surface);color:var(--ink);border:1px solid var(--ink);border-radius:3px;padding:7px 10px}
+.btn.solid{background:var(--ink);color:var(--surface)}
+.ficha{border:1px solid var(--line);border-left:4px solid var(--ochre);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.ficha dl{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:4px 12px;margin:0;font-size:14px}
+.ficha dt{color:var(--muted)}
+.ficha dd{margin:0}
+.ficha .srcs{font-size:12px;color:var(--muted)}
+.input-card{border:1px solid var(--line);border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.input-card div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.input-card span{color:var(--muted)}
+@media (max-width:600px){.hide-sm{display:none}.panel{padding:14px}nav button{padding:7px 8px;font-size:14px}}
+@media (prefers-reduced-motion:no-preference){.bar div{transition:width .3s}}
+.check li .st{font-weight:800;width:16px;flex:none}
+.check .st.ok{color:var(--oak)}.check .st.part{color:var(--ochre)}.check .st.wait{color:var(--muted)}
+.check li b{display:block;font-size:14px}.check li small{color:var(--muted);font-size:13px}
+.map rect{shape-rendering:crispEdges}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">RetroFin · crear una comunidad energética</div>
+      <h1>Navalcierzo, de cero a comunidad</h1>
+    </div>
+    <div class="meta">herramienta para oficinas<br>de transformación comunitaria</div>
+  </header>
+
+  <nav role="tablist" id="tabs">
+    <button role="tab" data-v="municipio">0. Municipio</button>
+    <button role="tab" data-v="interesados">1. Interesados</button>
+    <button role="tab" data-v="instalacion">2. Instalación</button>
+    <button role="tab" data-v="financiacion">3. Financiación</button>
+    <button role="tab" data-v="constitucion">4. Constitución</button>
+    <button role="tab" data-v="fase2">5. Segunda fase</button>
+  </nav>
+
+  <!-- 0 -->
+  <section class="panel" id="v-municipio" role="tabpanel">
+    <h2>Empezar por el municipio</h2>
+    <form class="search" id="muSearch" role="search">
+      <label for="muQuery" class="hide-sm" style="align-self:center;color:var(--muted);font-size:13px">Buscar</label>
+      <input id="muQuery" type="search" value="" placeholder="Municipio (por ejemplo, Navalcierzo)" autocomplete="off">
+      <button class="btn solid" type="submit">Buscar</button>
+    </form>
+    <div id="muResult"></div>
+    <div id="muArea" hidden style="display:flex;flex-direction:column;gap:14px">
+      <p class="lead">RetroFin carga del Catastro los edificios públicos y las cubiertas grandes del término municipal y estima cuánto produciría cada una con datos de radiación solar (PVGIS, Comisión Europea). La oficina elige con el ayuntamiento qué cubiertas proponer.</p>
+      <div class="grid cols-2">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Cubierta</th><th class="n">kWp</th><th class="n">MWh/año</th><th>Usar</th></tr></thead>
+          <tbody id="roofBody"></tbody>
+        </table></div>
+        <div style="min-width:0">
+          <svg class="map" id="map" viewBox="0 0 360 360" role="img" aria-label="Mapa del término municipal de Navalcierzo con las cubiertas candidatas y los interesados"></svg>
+          <div class="legend" style="margin-top:6px">
+            <span><i style="background:var(--slate)"></i>Cubierta elegida</span>
+            <span><i style="border:1px solid var(--slate)"></i>Cubierta candidata</span>
+            <span><i style="background:var(--ochre);border-radius:50%"></i>Interesado</span>
+          </div>
+        </div>
+      </div>
+      <p class="foot">Producción estimada con 1.500 kWh por kWp al año; PVGIS da el dato de cada cubierta según su orientación e inclinación. Las cubiertas municipales necesitan un acuerdo de cesión de uso con el ayuntamiento.</p>
+    </div>
+  </section>
+
+  <!-- 1 -->
+  <section class="panel" id="v-interesados" role="tabpanel" hidden>
+    <h2>Quién puede ser socio</h2>
+    <p class="lead">Los vecinos, negocios y el ayuntamiento se apuntan en un formulario de la oficina. RetroFin comprueba la proximidad que exige el Real Decreto 1065/2026: en un municipio de este tamaño, el propio municipio y los vecinos situados a menos de 25 km de la instalación.</p>
+    <div class="figs" id="intFigs"></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Interesado</th><th class="hide-sm">Municipio</th><th class="n">Consumo al año</th><th>Proximidad</th></tr></thead>
+      <tbody id="intBody"></tbody>
+    </table></div>
+    <button class="btn" id="intAll" type="button">Ver todos</button>
+    <p class="foot">Consumo estimado por tipo de usuario; con la autorización de cada interesado se sustituye por su consumo real de Datadis. Umbral de población del Real Decreto por confirmar con el texto del BOE.</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="panel" id="v-instalacion" role="tabpanel" hidden>
+    <h2>Tamaño y reparto</h2>
+    <p class="lead">Con las cubiertas elegidas y el consumo de los socios, RetroFin calcula cuánta energía se aprovecha en el momento y propone los coeficientes del acuerdo de reparto, en proporción al consumo de cada socio en horas de sol.</p>
+    <div class="figs" id="instFigs"></div>
+    <div>
+      <h3 style="margin-bottom:6px">Destino de la producción</h3>
+      <div class="bar" id="instBar" role="img" aria-label="Producción aprovechada y excedente"></div>
+      <div class="legend" id="instLegend" style="margin-top:6px"></div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Tipo de socio</th><th class="n">Socios</th><th class="n">Coeficiente total</th><th class="n">Ahorro medio al año</th></tr></thead>
+      <tbody id="coefBody"></tbody>
+    </table></div>
+    <p class="foot">Supuestos: en horas de sol se consume el 35 % en una vivienda, el 60 % en un negocio y el 70 % en el ayuntamiento. Energía aprovechada valorada a 0,17 €/kWh y excedente a 0,05 €/kWh.</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="panel" id="v-financiacion" role="tabpanel" hidden>
+    <h2>Cómo se paga</h2>
+    <p class="lead">La instalación se paga con ayudas, una aportación de entrada de cada socio y un préstamo a la comunidad que se devuelve con lo que ahorra cada uno.</p>
+    <div class="figs" id="finFigs"></div>
+    <div>
+      <div class="bar" id="finBar" role="img" aria-label="Reparto de la inversión"></div>
+      <div class="legend" id="finLegend" style="margin-top:6px"></div>
+    </div>
+    <div class="compare" id="finCompare"></div>
+    <details open>
+      <summary>Supuestos (se pueden cambiar)</summary>
+      <div class="assump" style="margin-top:10px">
+        <label for="fCost">Coste instalado, €/kWp <input type="number" id="fCost" value="1100" min="0" step="50"></label>
+        <label for="fPct">Ayuda pública, % del coste <input type="number" id="fPct" value="40" min="0" max="100" step="5"></label>
+        <label for="fTope">Tope de la ayuda, € <input type="number" id="fTope" value="60000" min="0" step="5000"></label>
+        <label for="fEntry">Aportación de entrada por socio, € <input type="number" id="fEntry" value="150" min="0" step="25"></label>
+        <label for="fRate">Interés del préstamo, % <input type="number" id="fRate" value="4" min="0" step="0.25"></label>
+        <label for="fYears">Plazo, años <input type="number" id="fYears" value="8" min="1" max="20" step="1"></label>
+      </div>
+    </details>
+    <p class="foot">Incluye 6.000 € de constitución y trámites. Programa de ayudas por identificar; la ayuda se cobra después de la obra, así que hace falta un préstamo puente por ese importe.</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="panel" id="v-constitucion" role="tabpanel" hidden>
+    <h2>Constitución y trámites</h2>
+    <p class="lead">RetroFin prepara los borradores y lleva la lista de trámites. La oficina y la junta promotora revisan, firman y presentan.</p>
+    <ul class="check" id="consList"></ul>
+    <p class="foot">Los borradores son una base para el asesor jurídico de la oficina, no sustituyen su revisión.</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="panel" id="v-fase2" role="tabpanel" hidden>
+    <h2>La comunidad nace con la segunda fase preparada</h2>
+    <p class="lead">Al apuntarse, cada socio con vivienda ya tiene su ficha del Catastro y dice cómo calienta su casa. Cuando la instalación funcione, la comunidad puede pasar a rehabilitar sin empezar de cero.</p>
+    <div class="figs" id="f2Figs"></div>
+    <a class="btn solid" href="/comunidades-energeticas/" style="text-decoration:none">Ver la segunda fase: rehabilitar las casas</a>
+  </section>
+</div>
+
+<script>
+(function(){
+  function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+  var r=rng(1065);
+  var fn=function(x,d){d=d||0;var neg=x<0;var s=Math.abs(x).toFixed(d).split(".");s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,".");return (neg?"-":"")+s[0]+(d?","+s[1]:"");};
+  var fe=function(x){return fn(Math.round(x))+" €";};
+  var fig=function(v,l,cls){return '<div class="fig'+(cls?' '+cls:'')+'"><b>'+v+'</b><span>'+l+'</span></div>';};
+  var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});};
+  var CX=180,CY=180,R=150,YIELD=1500;
+
+  var roofs=[
+    {id:"poli",name:"Polideportivo",kwp:100,sel:true,x:172,y:196},
+    {id:"cole",name:"Colegio",kwp:40,sel:true,x:196,y:166},
+    {id:"ayto",name:"Ayuntamiento",kwp:15,sel:false,x:180,y:178},
+    {id:"nave",name:"Nave de la cooperativa agrícola",kwp:120,sel:false,x:246,y:214}];
+
+  var TYPES={viv:{name:"Vivienda",day:0.35},neg:{name:"Negocio",day:0.60},ayto:{name:"Ayuntamiento",day:0.70}};
+  var heat=[].concat(Array(19).fill("Gasóleo"),Array(11).fill("Leña"),Array(10).fill("Butano y eléctrica"),Array(5).fill("Bomba de calor"));
+  var people=[], streets=["C/ Real","C/ de la Fuente","C/ del Horno","C/ de las Eras","C/ del Pilar","C/ del Castaño"], used={};
+  for(var i=0;i<45;i++){
+    var town=i<42?"Navalcierzo":"Casas de Cierzo", km=i<42?0:14;
+    var a; do{a=streets[Math.floor(r()*streets.length)]+" "+(1+Math.floor(r()*40));}while(used[a+town]); used[a+town]=1;
+    var ang=r()*Math.PI*2, d=i<42?8+r()*42:120+r()*15;
+    people.push({name:"Vivienda, "+a,type:"viv",town:town,km:km,kwh:Math.round(2400+r()*1800),heat:heat[i],x:CX+Math.cos(ang)*d,y:CY+Math.sin(ang)*d*0.85});
+  }
+  people.push({name:"Vivienda, Camino del Molino 2",type:"viv",town:"Peñaluenga",km:31,kwh:3100,heat:"Gasóleo",x:CX+168,y:CY-120});
+  [["Panadería",22000],["Bar de la plaza",18000],["Taller mecánico",9000]].forEach(function(b){var ang=r()*Math.PI*2,d=10+r()*25;people.push({name:b[0],type:"neg",town:"Navalcierzo",km:0,kwh:b[1],x:CX+Math.cos(ang)*d,y:CY+Math.sin(ang)*d*0.85});});
+  people.push({name:"Ayuntamiento (edificios municipales)",type:"ayto",town:"Navalcierzo",km:0,kwh:40000,x:180,y:178});
+  people.forEach(function(p){p.ok=p.km<=25;});
+  var members=function(){return people.filter(function(p){return p.ok;});};
+
+  // ---------- cálculo ----------
+  function A(){var g=function(id){var v=parseFloat(document.getElementById(id).value);return isNaN(v)?0:v;};
+    return {cost:g("fCost"),pct:g("fPct")/100,tope:g("fTope"),entry:g("fEntry"),rate:g("fRate")/100,years:Math.max(1,g("fYears"))};}
+  function calc(){
+    var a=A(), kwp=roofs.reduce(function(s,x){return s+(x.sel?x.kwp:0);},0), prod=kwp*YIELD;
+    var M=members(), day=M.reduce(function(s,p){return s+p.kwh*TYPES[p.type].day;},0), dem=M.reduce(function(s,p){return s+p.kwh;},0);
+    var direct=Math.min(prod,day), surplus=prod-direct, saving=direct*0.17+surplus*0.05;
+    var cost=kwp*a.cost+6000, ayuda=Math.min(cost*a.pct,a.tope), entry=M.length*a.entry, fin=Math.max(0,cost-ayuda-entry);
+    var m=a.rate/12,n=a.years*12, cuotaTot=fin===0?0:(m===0?fin/n:fin*m/(1-Math.pow(1+m,-n)));
+    M.forEach(function(p){p.coef=day?p.kwh*TYPES[p.type].day/day:0;p.sav=saving*p.coef;p.cuota=cuotaTot*p.coef;});
+    return {a:a,kwp:kwp,prod:prod,day:day,dem:dem,direct:direct,surplus:surplus,saving:saving,cost:cost,ayuda:ayuda,entry:entry,fin:fin,cuotaTot:cuotaTot,M:M};
+  }
+
+  // ---------- mapa ----------
+  var NS="http://www.w3.org/2000/svg";
+  function rB(a){return R*(0.86+0.1*Math.sin(3*a+2)+0.05*Math.cos(5*a));}
+  var bound=(function(){var pts=[];for(var k=0;k<72;k++){var a=k/72*Math.PI*2,rr=rB(a);pts.push((CX+Math.cos(a)*rr).toFixed(1)+" "+(CY+Math.sin(a)*rr*0.85).toFixed(1));}return "M"+pts.join(" L")+" Z";})();
+  function el(t,at,parent){var e=document.createElementNS(NS,t);for(var k in at)e.setAttribute(k,at[k]);if(parent)parent.appendChild(e);return e;}
+  function drawMap(){
+    var svg=document.getElementById("map"); svg.innerHTML="";
+    el("rect",{x:0,y:0,width:360,height:360,fill:"var(--bg)"},svg);
+    el("path",{d:"M0 230 C 90 210, 150 190, 180 180 S 300 120, 360 110",stroke:"var(--line)","stroke-width":5,fill:"none"},svg);
+    el("path",{d:"M150 0 C 165 90, 175 150, 180 180 S 200 290, 215 360",stroke:"var(--line)","stroke-width":3,fill:"none"},svg);
+    el("path",{d:bound,fill:"none",stroke:"var(--slate)","stroke-dasharray":"4 4","stroke-width":1},svg);
+    var t=el("text",{x:12,y:18},svg); t.textContent="Término municipal";
+    people.forEach(function(p){if(p.town!=="Navalcierzo")return;el("circle",{cx:p.x.toFixed(1),cy:p.y.toFixed(1),r:3.2,fill:"var(--ochre)",opacity:p.ok?0.9:0.35},svg);});
+    roofs.forEach(function(x){var g=el("g",{},svg);var tt=el("title",{},g);tt.textContent=x.name+", "+x.kwp+" kWp";
+      el("rect",{x:x.x-7,y:x.y-5,width:14,height:10,fill:x.sel?"var(--slate)":"var(--surface)",stroke:"var(--slate)","stroke-width":1.5},g);});
+    var o1=el("text",{x:348,y:40,"text-anchor":"end"},svg); o1.textContent="Casas de Cierzo, 14 km: 3 interesados →";
+    var o2=el("text",{x:348,y:54,"text-anchor":"end"},svg); o2.textContent="Peñaluenga, 31 km: 1, fuera →";
+    el("line",{x1:20,y1:340,x2:57.5,y2:340,stroke:"var(--ink)","stroke-width":2},svg);
+    var s5=el("text",{x:20,y:333},svg); s5.textContent="500 m";
+  }
+
+  // ---------- 0 ----------
+  function renderRoofs(){
+    document.getElementById("roofBody").innerHTML=roofs.map(function(x){
+      return '<tr><td>'+esc(x.name)+'</td><td class="n">'+x.kwp+'</td><td class="n">'+fn(x.kwp*YIELD/1000)+'</td><td><input type="checkbox" id="roof-'+x.id+'" data-id="'+x.id+'" aria-label="Usar '+esc(x.name)+'"'+(x.sel?' checked':'')+'></td></tr>';}).join("");
+    document.querySelectorAll("#roofBody input").forEach(function(inp){inp.addEventListener("change",function(){roofs.forEach(function(x){if(x.id===inp.dataset.id)x.sel=inp.checked;});drawMap();});});
+    drawMap();
+  }
+  var norm=function(t){return String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s/g,"");};
+  function renderSearch(){
+    var q=norm(document.getElementById("muQuery").value), out=document.getElementById("muResult"), area=document.getElementById("muArea");
+    if(!q){out.innerHTML="";area.hidden=true;return;}
+    if(q.length<3||"navalcierzo".indexOf(q)<0){out.innerHTML='<div class="ficha" style="border-left-color:var(--muted)"><b>Sin datos para ese municipio en la demo</b><span style="font-size:14px">Prueba con Navalcierzo.</span></div>';area.hidden=true;return;}
+    out.innerHTML='<div class="ficha"><b>Navalcierzo</b><dl>'+
+      '<dt>Población</dt><dd>1.180 habitantes</dd>'+
+      '<dt>Comunidad energética</dt><dd>Ninguna en las listas públicas</dd>'+
+      '<dt>Zona climática</dt><dd>D2</dd>'+
+      '<dt>Municipios vecinos</dt><dd>Casas de Cierzo (14 km), Peñaluenga (31 km)</dd></dl>'+
+      '<div class="srcs">Fuentes: INE, Observatorio Energía Común, visor del IDAE, Código Técnico de la Edificación.</div>'+
+      '<button class="btn solid" type="button" id="muGo">Empezar con este municipio</button></div>';
+    document.getElementById("muGo").addEventListener("click",function(){area.hidden=false;renderRoofs();area.scrollIntoView({behavior:"smooth",block:"start"});});
+  }
+  document.getElementById("muSearch").addEventListener("submit",function(e){e.preventDefault();renderSearch();});
+
+  // ---------- 1 ----------
+  var showAll=false;
+  function renderInt(){
+    var M=members(), out=people.filter(function(p){return !p.ok;});
+    var cnt=function(t){return M.filter(function(p){return p.type===t;}).length;};
+    document.getElementById("intFigs").innerHTML=fig(people.length,"interesados")+fig(M.length,"cumplen la proximidad","key")+fig(cnt("viv"),"viviendas")+fig(cnt("neg")+" + 1","negocios y ayuntamiento")+fig(out.length,"fuera de la distancia","bad");
+    var rows=people.slice().sort(function(x,y){return (x.ok===y.ok)?(y.kwh-x.kwh):(x.ok?1:-1);});
+    var shown=showAll?rows:rows.slice(0,10);
+    document.getElementById("intBody").innerHTML=shown.map(function(p){
+      return '<tr class="'+(p.ok?'':'loses')+'"><td>'+esc(p.name)+'</td><td class="hide-sm">'+esc(p.town)+(p.km?' ('+p.km+' km)':'')+'</td><td class="n">'+fn(p.kwh)+' kWh</td><td>'+(p.ok?'<span class="yes">Cumple</span>':'<span class="no">No cumple: '+p.km+' km</span>')+'</td></tr>';}).join("");
+    var b=document.getElementById("intAll"); b.textContent=showAll?"Ver solo los 10 primeros":"Ver los "+people.length+" interesados";
+  }
+  document.getElementById("intAll").addEventListener("click",function(){showAll=!showAll;renderInt();});
+
+  // ---------- 2 ----------
+  function renderInst(){
+    var c=calc();
+    document.getElementById("instFigs").innerHTML=fig(fn(c.kwp)+" kWp","potencia en "+roofs.filter(function(x){return x.sel;}).length+" cubiertas")+fig(fn(c.prod/1000)+" MWh","producción al año")+fig(fn(c.dem/1000)+" MWh","consumo de los socios")+fig(fn(c.direct/c.prod*100)+" %","se aprovecha en el momento","key")+fig(fe(c.saving),"ahorro de la comunidad al año","key");
+    var parts=[{v:c.direct,c:"var(--oak)",l:"Aprovechada"},{v:c.surplus,c:"var(--line)",l:"Excedente"}];
+    document.getElementById("instBar").innerHTML=parts.map(function(p){return '<div style="width:'+(c.prod?p.v/c.prod*100:0)+'%;background:'+p.c+'"></div>';}).join("");
+    document.getElementById("instLegend").innerHTML=parts.map(function(p){return '<span><i style="background:'+p.c+'"></i>'+p.l+' '+fn(c.prod?p.v/c.prod*100:0)+' %</span>';}).join("");
+    document.getElementById("coefBody").innerHTML=["viv","neg","ayto"].map(function(t){var g=c.M.filter(function(p){return p.type===t;});var co=g.reduce(function(s,p){return s+p.coef;},0),sv=g.reduce(function(s,p){return s+p.sav;},0);
+      return '<tr><td>'+TYPES[t].name+'</td><td class="n">'+g.length+'</td><td class="n">'+fn(co*100,1)+' %</td><td class="n">'+fe(g.length?sv/g.length:0)+'</td></tr>';}).join("");
+  }
+
+  // ---------- 3 ----------
+  function renderFin(){
+    var c=calc(), a=c.a;
+    document.getElementById("finFigs").innerHTML=fig(fe(c.cost),"inversión")+fig(fe(c.ayuda),"ayuda pública (supuesta)")+fig(fe(c.entry),"aportaciones de "+c.M.length+" socios")+fig(fe(c.fin),"préstamo a la comunidad","key");
+    var parts=[{v:c.ayuda,c:"var(--oak)",l:"Ayuda"},{v:c.entry,c:"var(--ochre)",l:"Aportaciones"},{v:c.fin,c:"var(--slate)",l:"Préstamo"}];
+    document.getElementById("finBar").innerHTML=parts.map(function(p){return '<div style="width:'+(c.cost?p.v/c.cost*100:0)+'%;background:'+p.c+'"></div>';}).join("");
+    document.getElementById("finLegend").innerHTML=parts.map(function(p){return '<span><i style="background:'+p.c+'"></i>'+p.l+' '+fn(c.cost?p.v/c.cost*100:0)+' %</span>';}).join("");
+    var V=c.M.filter(function(p){return p.type==="viv";}), cv=V.reduce(function(s,p){return s+p.cuota;},0)/V.length, sv=V.reduce(function(s,p){return s+p.sav;},0)/V.length/12;
+    var ok=sv>=cv;
+    document.getElementById("finCompare").innerHTML=
+      '<div class="box"><span class="eyebrow">Cuota media de una vivienda</span><b class="num">'+fe(cv)+'/mes</b><small style="color:var(--muted)">durante '+a.years+' años, además de '+fe(a.entry)+' de entrada</small></div>'+
+      '<div class="box"><span class="eyebrow">Ahorro medio en la luz</span><b class="num">'+fe(sv)+'/mes</b><small style="color:var(--muted)">desde que funcione la instalación</small></div>'+
+      '<div class="box big"><span class="eyebrow">Diferencia</span><b class="num" style="color:'+(ok?'var(--oak)':'var(--brick)')+'">'+(ok?'+':'')+fe(sv-cv)+'/mes</b><small style="color:var(--muted)">'+(ok?'el ahorro cubre la cuota':'la cuota supera el ahorro: revisar cubiertas o supuestos')+'</small></div>';
+  }
+
+  // ---------- 4 ----------
+  function renderCons(){
+    var c=calc(), out=people.filter(function(p){return !p.ok;});
+    var items=[
+      ["ok","Forma jurídica propuesta: cooperativa de consumidores y usuarios","Borrador de estatutos generado"],
+      ["ok","Un voto por socio","Ninguno supera el 40 % de los votos que fija el Real Decreto 1065/2026"],
+      [out.length?"part":"ok","Proximidad de los socios",c.M.length+" de "+people.length+" interesados cumplen; "+out.map(function(p){return p.town+" ("+p.km+" km)";}).join(", ")+" queda fuera"],
+      ["ok","Acuerdo de reparto","Borrador con "+c.M.length+" coeficientes, uno por socio"],
+      ["wait","Asamblea constituyente y alta de la entidad (NIF, registro de cooperativas)","Pendiente"],
+      ["wait","Cesión de uso de las cubiertas municipales","Pendiente de acuerdo con el ayuntamiento"],
+      ["wait","Solicitud de ayudas","Pendiente de identificar el programa"],
+      ["wait","Licencia de obra","Pendiente"],
+      ["wait","Código de autoconsumo (CAU) con la distribuidora","Pendiente"],
+      ["wait","Inscripción en el registro de autoconsumo de la comunidad autónoma","Pendiente"]];
+    document.getElementById("consList").innerHTML=items.map(function(x){var ic=x[0]==="ok"?"✓":(x[0]==="part"?"◐":"○");
+      return '<li><span class="st '+x[0]+'">'+ic+'</span><span><b>'+esc(x[1])+'</b><small>'+esc(x[2])+'</small></span></li>';}).join("");
+  }
+
+  // ---------- 5 ----------
+  function renderF2(){
+    var V=members().filter(function(p){return p.type==="viv";});
+    var c=function(h){return V.filter(function(p){return p.heat===h;}).length;};
+    document.getElementById("f2Figs").innerHTML=fig(V.length,"viviendas socias con ficha del Catastro")+fig(c("Gasóleo"),"calientan con gasóleo","key")+fig(c("Leña"),"calientan con leña")+fig(c("Butano y eléctrica"),"butano y eléctrica")+fig(c("Bomba de calor"),"ya tienen bomba de calor");
+  }
+
+  // ---------- navegación ----------
+  var views=["municipio","interesados","instalacion","financiacion","constitucion","fase2"];
+  var render={municipio:function(){},interesados:renderInt,instalacion:renderInst,financiacion:renderFin,constitucion:renderCons,fase2:renderF2};
+  function go(v,noHash){
+    if(views.indexOf(v)<0)v="municipio";
+    views.forEach(function(x){document.getElementById("v-"+x).hidden=x!==v;});
+    document.querySelectorAll("#tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.v===v?"true":"false");});
+    render[v]();
+    if(!noHash&&location.hash!=="#"+v){try{history.replaceState(null,"","#"+v);}catch(e){location.hash=v;}}
+    window.scrollTo(0,0);
+  }
+  document.getElementById("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b)go(b.dataset.v);});
+  ["fCost","fPct","fTope","fEntry","fRate","fYears"].forEach(function(id){document.getElementById(id).addEventListener("input",renderFin);});
+  window.addEventListener("hashchange",function(){go(location.hash.slice(1),true);});
+  go(location.hash.slice(1)||"municipio",true);
+})();
+</script>
+
+</body>
+</html>
