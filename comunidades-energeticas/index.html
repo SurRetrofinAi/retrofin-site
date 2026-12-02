@@ -142,10 +142,11 @@ details summary{cursor:pointer;font-weight:600}
     <h2>Cargar la comunidad</h2>
     <form class="search" id="ceSearch" role="search">
       <label for="ceQuery" class="hide-sm" style="align-self:center;color:var(--muted);font-size:13px">Buscar</label>
-      <input id="ceQuery" type="search" value="Navalcierzo" placeholder="Nombre, NIF o municipio de la comunidad" autocomplete="off">
+      <input id="ceQuery" type="search" value="" placeholder="Nombre, NIF o municipio (por ejemplo, Navalcierzo)" autocomplete="off">
       <button class="btn solid" type="submit">Buscar</button>
     </form>
     <div id="ceResult"></div>
+    <div id="loadArea" hidden style="display:flex;flex-direction:column;gap:14px">
     <p class="lead">Después, la comunidad aporta la lista de socios del acuerdo de reparto. RetroFin completa el resto con el Catastro y otras fuentes públicas y, con permiso de cada socio, con su consumo eléctrico.</p>
     <div class="grid cols-2">
       <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
@@ -158,7 +159,7 @@ details summary{cursor:pointer;font-weight:600}
         <ul class="src" id="loadSteps"></ul>
       </div>
       <div style="min-width:0">
-        <svg class="map" id="map" viewBox="0 0 360 360" role="img" aria-label="Mapa de Navalcierzo con las casas socias y las vecinas dentro del radio de proximidad"></svg>
+        <svg class="map" id="map" viewBox="0 0 360 360" role="img" aria-label="Mapa del término municipal de Navalcierzo con las casas socias y las que podrían sumarse"></svg>
         <div class="legend" style="margin-top:6px">
           <span><i style="background:var(--ochre);border-radius:50%"></i>Socia</span>
           <span><i style="background:var(--ochre);border-radius:50%;box-shadow:0 0 0 2px var(--brick)"></i>Socia, zona de renta baja</span>
@@ -167,7 +168,8 @@ details summary{cursor:pointer;font-weight:600}
         </div>
       </div>
     </div>
-    <p class="foot">Pulsa una casa socia para ver su plan. La demo usa un radio de 2 km; el Real Decreto 1065/2026 fija la distancia según la población del municipio y hay que comprobarla en cada caso. Los datos del Catastro sin titular son públicos; el consumo de Datadis y la factura de calefacción necesitan la autorización de cada socio. La renta del INE es por sección censal y no identifica hogares concretos.</p>
+    <p class="foot">Pulsa una casa socia para ver su plan. Según el Real Decreto 1065/2026, en un municipio de este tamaño pueden ser socios quienes estén vinculados al municipio o a municipios vecinos situados total o parcialmente a menos de 25 km de la instalación, siempre que entre todos no superen los 50.000 habitantes (umbral pendiente de confirmar con el texto del BOE). Para compartir la energía de la instalación se aplican además las reglas del autoconsumo. Los datos del Catastro sin titular son públicos; el consumo de Datadis y la factura de calefacción necesitan la autorización de cada socio. La renta del INE es por sección censal y no identifica hogares concretos.</p>
+    </div>
   </section>
 
   <!-- 1 -->
@@ -484,16 +486,19 @@ details summary{cursor:pointer;font-weight:600}
     h.x=CX+Math.cos(a)*d; h.y=CY+Math.sin(a)*d*0.85; h.datadis=rm()<0.35; h.factura=rm()<0.78; h.lowinc=h.vuln||rm()<0.1;
   });
   var neigh=[]; for(var q=0;q<88;q++){var far2=rm()<0.25,a2=rm()*Math.PI*2,d2=far2?55+rm()*120:5+rm()*50;neigh.push({x:CX+Math.cos(a2)*d2,y:CY+Math.sin(a2)*d2*0.85});}
-  var inR=neigh.filter(function(n){return Math.hypot(n.x-CX,n.y-CY)<=R;}).length;
+  function rB(a){return R*(0.86+0.1*Math.sin(3*a+1)+0.05*Math.cos(5*a));}
+  function inside(n){var a=Math.atan2((n.y-CY)/0.85,n.x-CX);return Math.hypot(n.x-CX,(n.y-CY)/0.85)<=rB(a);}
+  var inR=neigh.filter(inside).length;
+  var bound=(function(){var pts=[];for(var k=0;k<72;k++){var a=k/72*Math.PI*2,rr=rB(a);pts.push((CX+Math.cos(a)*rr).toFixed(1)+" "+(CY+Math.sin(a)*rr*0.85).toFixed(1));}return "M"+pts.join(" L")+" Z";})();
   function el(t,at,parent){var e=document.createElementNS(NS,t);for(var k in at)e.setAttribute(k,at[k]);if(parent)parent.appendChild(e);return e;}
   function drawMap(upTo){
     var svg=document.getElementById("map"); svg.innerHTML="";
     el("rect",{x:0,y:0,width:360,height:360,fill:"var(--bg)"},svg);
     el("path",{d:"M0 230 C 90 210, 150 190, 180 180 S 300 120, 360 110",stroke:"var(--line)","stroke-width":5,fill:"none"},svg);
     el("path",{d:"M150 0 C 165 90, 175 150, 180 180 S 200 290, 215 360",stroke:"var(--line)","stroke-width":3,fill:"none"},svg);
-    el("circle",{cx:CX,cy:CY,r:R,fill:"none",stroke:"var(--slate)","stroke-dasharray":"4 4","stroke-width":1},svg);
-    var t=el("text",{x:CX+R*0.72,y:CY-R*0.72},svg); t.textContent="2 km";
-    if(upTo>=2) neigh.forEach(function(n){var out=Math.hypot(n.x-CX,n.y-CY)>R;el("circle",{cx:n.x.toFixed(1),cy:n.y.toFixed(1),r:2.6,fill:"var(--surface)",stroke:"var(--muted)","stroke-width":1,opacity:out?0.35:0.9},svg);});
+    el("path",{d:bound,fill:"none",stroke:"var(--slate)","stroke-dasharray":"4 4","stroke-width":1},svg);
+    var t=el("text",{x:12,y:18},svg); t.textContent="Término municipal";
+    if(upTo>=2) neigh.forEach(function(n){var out=!inside(n);el("circle",{cx:n.x.toFixed(1),cy:n.y.toFixed(1),r:2.6,fill:"var(--surface)",stroke:"var(--muted)","stroke-width":1,opacity:out?0.35:0.9},svg);});
     el("rect",{x:CX-6,y:CY+4,width:12,height:9,fill:"var(--slate)"},svg);
     if(upTo>=1) houses.forEach(function(h){
       var g=el("g",{"class":"mem","data-id":h.id,tabindex:0},svg);
@@ -509,7 +514,7 @@ details summary{cursor:pointer;font-weight:600}
     var dd=houses.filter(function(h){return h.datadis;}).length, fa=houses.filter(function(h){return h.factura;}).length;
     return [
       ["ok","Catastro, por referencia catastral","40 de 40 viviendas: año de construcción, superficie y uso"],
-      ["ok","Catastro, edificios alrededor de la instalación",inR+" viviendas más dentro del radio que podrían sumarse"],
+      ["ok","Catastro, viviendas del término municipal",inR+" viviendas más en el municipio que podrían sumarse"],
       ["ok","Zona climática del Código Técnico de la Edificación","Zona D2, por municipio y altitud"],
       ["ok","Renta por sección censal (INE)","2 secciones censales; una por debajo de la renta media provincial"],
       [dd===40?"ok":"part","Consumo eléctrico por horas (Datadis)",dd+" de 40 socios han autorizado el acceso"],
@@ -539,6 +544,7 @@ details summary{cursor:pointer;font-weight:600}
     if(!q){out.innerHTML="";return;}
     var hit=q.length>=3&&("comunidadenergeticadenavalcierzo".indexOf(q)>=0||"navalcierzo".indexOf(q)>=0||/^[fg]\d{8}$/.test(q));
     if(!hit){
+      document.getElementById("loadArea").hidden=true;
       out.innerHTML='<div class="ficha" style="border-left-color:var(--muted)"><b>No aparece en las listas públicas</b><span style="font-size:14px">Se puede dar de alta a mano con el nombre, el NIF y la dirección de la instalación.</span></div>';
       return;
     }
@@ -549,7 +555,7 @@ details summary{cursor:pointer;font-weight:600}
       '<dt>Instalación</dt><dd>Cubierta del polideportivo, 100 kWp, situada en el Catastro</dd></dl>'+
       '<div class="srcs">Fuentes: listado del Observatorio Energía Común, visor de comunidades del IDAE, registro de cooperativas y Catastro.</div>'+
       '<button class="btn solid" type="button" id="ceLoad">Cargar esta comunidad</button></div>';
-    document.getElementById("ceLoad").addEventListener("click",function(){runLoad();document.getElementById("loadSteps").scrollIntoView({behavior:"smooth",block:"start"});});
+    document.getElementById("ceLoad").addEventListener("click",function(){document.getElementById("loadArea").hidden=false;runLoad();document.getElementById("loadSteps").scrollIntoView({behavior:"smooth",block:"start"});});
   }
   document.getElementById("ceSearch").addEventListener("submit",function(e){e.preventDefault();renderSearch();});
   renderSearch();
