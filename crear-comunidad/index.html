@@ -123,6 +123,14 @@ details summary{cursor:pointer;font-weight:600}
 .notice{border:1px solid var(--line);border-left:4px solid var(--brick);border-radius:4px;padding:12px 14px;font-size:15px}
 .roofnote{font-size:13px;color:var(--muted);margin:6px 0 0}.check li small{color:var(--muted);font-size:13px}
 .map rect{shape-rendering:crispEdges}
+.who{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ochre);margin:0}
+.try{font-size:14px;color:var(--muted);margin:0}
+.linkbtn{font:inherit;color:var(--ink);background:none;border:none;padding:0;text-decoration:underline;cursor:pointer}
+.close{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.close ul{margin:0;padding-left:18px;font-size:14px}
+.close .row2{display:flex;flex-wrap:wrap;gap:8px}
+details.more summary{cursor:pointer;font-weight:600;font-size:14px}
+@media print{nav,.next-step,.close .row2,.who{display:none}}
 </style>
 </head>
 <body>
@@ -148,11 +156,13 @@ details summary{cursor:pointer;font-weight:600}
   <!-- 0 -->
   <section class="panel" id="v-municipio" role="tabpanel">
     <h2>Empezar por el municipio</h2>
+    <p class="lead">Busca un municipio y RetroFin te enseña qué cubiertas públicas tiene y quién podría sumarse a una comunidad energética.</p>
     <form class="search" id="muSearch" role="search">
       <label for="muQuery" class="hide-sm" style="align-self:center;color:var(--muted);font-size:13px">Buscar</label>
       <input id="muQuery" type="search" value="" placeholder="Municipio (por ejemplo, Navalcierzo)" autocomplete="off">
       <button class="btn solid" type="submit">Buscar</button>
     </form>
+    <p class="try">Prueba con <button type="button" class="linkbtn" id="tryBtn">Navalcierzo</button></p>
     <div id="muResult"></div>
     <div id="muArea" hidden style="display:flex;flex-direction:column;gap:14px">
       <p class="lead">RetroFin carga del Catastro los edificios públicos y las cubiertas grandes del término municipal y estima cuánto produciría cada una con datos de radiación solar (PVGIS, Comisión Europea). La oficina elige con el ayuntamiento qué cubiertas proponer.</p>
@@ -238,7 +248,20 @@ details summary{cursor:pointer;font-weight:600}
     <h2>Datos para rehabilitar las casas</h2>
     <p class="lead">Al apuntarse, cada socio con vivienda dice cómo calienta su casa, y RetroFin enlaza la ficha catastral de la vivienda. Cuando la instalación funcione, la comunidad puede pasar a rehabilitar sin empezar de cero.</p>
     <div class="figs" id="f2Figs"></div>
-    <a class="btn solid" href="/comunidades-energeticas/" style="text-decoration:none">Ver la segunda fase: rehabilitar las casas</a>
+    <div class="close">
+      <h3 style="margin:0">El expediente</h3>
+      <p class="foot" id="f2Sum" style="margin:0"></p>
+      <ul>
+        <li>La oficina reúne a la junta promotora para revisar los borradores de estatutos y del acuerdo de reparto.</li>
+        <li>El ayuntamiento tramita el uso de las cubiertas y la junta pide ofertas de préstamo.</li>
+        <li>Se convoca la asamblea constituyente.</li>
+      </ul>
+      <div class="row2">
+        <a class="btn solid" href="/comunidades-energeticas/" style="text-decoration:none">Ver la segunda fase: rehabilitar las casas</a>
+        <button class="btn" type="button" id="printBtn">Imprimir el expediente</button>
+        <button class="btn" type="button" id="againBtn">Probar con otro municipio</button>
+      </div>
+    </div>
   </section>
 </div>
 
@@ -301,6 +324,10 @@ details summary{cursor:pointer;font-weight:600}
     el("path",{d:bound,fill:"none",stroke:"var(--slate)","stroke-dasharray":"4 4","stroke-width":1},svg);
     var t=el("text",{x:12,y:18},svg); t.textContent="Término municipal";
     people.forEach(function(p){if(p.town!=="Navalcierzo")return;el("circle",{cx:p.x.toFixed(1),cy:p.y.toFixed(1),r:3.2,fill:"var(--ochre)",opacity:p.ok?0.9:0.35},svg);});
+    var SR=roofs.filter(function(x){return x.sel;});
+    if(SR.length){var mx=SR.reduce(function(s,x){return s+x.x;},0)/SR.length,my=SR.reduce(function(s,x){return s+x.y;},0)/SR.length;
+      el("circle",{cx:mx.toFixed(1),cy:my.toFixed(1),r:150,fill:"var(--oak)","fill-opacity":0.06,stroke:"var(--oak)","stroke-dasharray":"5 4","stroke-width":1.2},svg);
+      var lt=el("text",{x:mx.toFixed(1),y:Math.min(354,my+166).toFixed(1),"text-anchor":"middle"},svg);lt.textContent="2 km: reciben energía";}
     roofs.forEach(function(x){var g=el("g",{},svg);var tt=el("title",{},g);tt.textContent=x.name+", "+x.kwp+" kWp";
       el("rect",{x:x.x-7,y:x.y-5,width:14,height:10,fill:x.sel?"var(--slate)":"var(--surface)",stroke:"var(--slate)","stroke-width":1.5},g);});
     var o1=el("text",{x:348,y:40,"text-anchor":"end"},svg); o1.textContent="Casas de Cierzo, 14 km: 3 interesados →";
@@ -334,6 +361,7 @@ details summary{cursor:pointer;font-weight:600}
       '<div class="srcs">Fuentes: INE, Observatorio Energía Común, visor del IDAE, Código Técnico de la Edificación.</div></div>';
     area.hidden=false;renderRoofs();setLoaded(true);
   }
+  document.getElementById("tryBtn").addEventListener("click",function(){document.getElementById("muQuery").value="Navalcierzo";renderSearch(true);});
   document.getElementById("muSearch").addEventListener("submit",function(e){e.preventDefault();renderSearch(true);});
   document.getElementById("muQuery").value="";
   window.addEventListener("pageshow",function(){document.getElementById("muQuery").value="";renderSearch();});
@@ -406,13 +434,18 @@ details summary{cursor:pointer;font-weight:600}
 
   // ---------- 5 ----------
   function renderF2(){
-    var V=members().filter(function(p){return p.type==="viv";});
+    var V=members().filter(function(p){return p.type==="viv";}), k=calc();
+    document.getElementById("f2Sum").textContent=k.kwp?("Navalcierzo: "+fn(k.kwp)+" kWp en "+roofs.filter(function(x){return x.sel;}).length+" cubiertas, "+k.M.length+" socios, de ellos "+k.RP.length+" con reparto, y un préstamo de "+fe(k.fin)+" a "+anos(k.a.years)+"."):"Elige al menos una cubierta en el paso 0.";
     var c=function(h){return V.filter(function(p){return p.heat===h;}).length;};
     document.getElementById("f2Figs").innerHTML=fig(V.length,"viviendas socias con ficha catastral enlazada")+fig(c("Gasóleo"),"calientan con gasóleo","key")+fig(c("Leña"),"calientan con leña")+fig(c("Butano y eléctrica"),"butano y eléctrica")+fig(c("Bomba de calor"),"ya tienen bomba de calor");
   }
 
   // ---------- navegación ----------
   var views=["municipio","interesados","instalacion","financiacion","constitucion","fase2"];
+  var WHO={municipio:"La oficina y el ayuntamiento eligen las cubiertas",interesados:"RetroFin comprueba la proximidad",instalacion:"RetroFin calcula el reparto · la oficina revisa",financiacion:"RetroFin calcula · la junta promotora decide",constitucion:"RetroFin prepara los borradores · la junta promotora firma",fase2:"Cada socio decide si rehabilita su casa"};
+  views.forEach(function(v){var sec=document.getElementById("v-"+v),p=document.createElement("p");p.className="who";p.textContent=WHO[v];
+    var h=sec.querySelector(":scope > h2");if(h)h.insertAdjacentElement("afterend",p);else sec.insertBefore(p,sec.firstChild);});
+
   var render={municipio:function(){},interesados:renderInt,instalacion:renderInst,financiacion:renderFin,constitucion:renderCons,fase2:renderF2};
   function go(v,noHash){
     if(views.indexOf(v)<0)v="municipio";
@@ -435,6 +468,8 @@ details summary{cursor:pointer;font-weight:600}
   document.getElementById("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b)go(b.dataset.v);});
   ["fCost","fIva","fOpex","fPct","fTope","fEntry","fRate","fYears"].forEach(function(id){document.getElementById(id).addEventListener("input",renderFin);});
   window.addEventListener("hashchange",function(){go(location.hash.slice(1),true);});
+  document.getElementById("printBtn").addEventListener("click",function(){window.print();});
+  document.getElementById("againBtn").addEventListener("click",function(){document.getElementById("muQuery").value="";renderSearch();go("municipio");document.getElementById("muQuery").focus();});
   go(location.hash.slice(1)||"municipio",true);
 })();
 </script>

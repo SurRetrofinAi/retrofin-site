@@ -118,6 +118,14 @@ details summary{cursor:pointer;font-weight:600}
 .input-card span{color:var(--muted)}
 @media (max-width:600px){.hide-sm{display:none}.panel{padding:14px}nav button{padding:7px 8px;font-size:14px}}
 @media (prefers-reduced-motion:no-preference){.bar div{transition:width .3s}}
+.who{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ochre);margin:0}
+.try{font-size:14px;color:var(--muted);margin:0}
+.linkbtn{font:inherit;color:var(--ink);background:none;border:none;padding:0;text-decoration:underline;cursor:pointer}
+.close{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.close ul{margin:0;padding-left:18px;font-size:14px}
+.close .row2{display:flex;flex-wrap:wrap;gap:8px}
+details.more summary{cursor:pointer;font-weight:600;font-size:14px}
+@media print{nav,.next-step,.close .row2,.who{display:none}}
 </style>
 </head>
 <body>
@@ -143,11 +151,13 @@ details summary{cursor:pointer;font-weight:600}
   <!-- 0 -->
   <section class="panel" id="v-cargar" role="tabpanel">
     <h2>Cargar la comunidad</h2>
+    <p class="lead">La comunidad ya comparte la luz de sus placas. Busca una comunidad energética y RetroFin te enseña dónde gastan más sus socios en calefacción y qué obras les compensan.</p>
     <form class="search" id="ceSearch" role="search">
       <label for="ceQuery" class="hide-sm" style="align-self:center;color:var(--muted);font-size:13px">Buscar</label>
       <input id="ceQuery" type="search" value="" placeholder="Nombre, NIF o municipio" autocomplete="off">
       <button class="btn solid" type="submit">Buscar</button>
     </form>
+    <p class="try">Prueba con <button type="button" class="linkbtn" id="tryBtn">Navalcierzo</button></p>
     <div id="ceResult"></div>
     <div id="loadArea" hidden style="display:flex;flex-direction:column;gap:14px">
     <p class="lead">Después, la comunidad aporta la lista de socios del acuerdo de reparto. RetroFin completa el resto con el Catastro y otras fuentes públicas y, con permiso de cada socio, con su consumo eléctrico.</p>
@@ -219,7 +229,8 @@ details summary{cursor:pointer;font-weight:600}
       <div class="legend" id="planLegend" style="margin-top:6px"></div>
     </div>
     <div class="compare" id="planCompare"></div>
-    <p class="foot" id="planOut"></p>
+    <details class="more"><summary>Desglose de la financiación</summary><div class="figs" id="planFigs2" style="margin-top:10px"></div></details>
+    <details class="more"><summary id="planOutSum">Viviendas que quedan fuera</summary><p class="foot" id="planOut" style="margin-top:8px"></p></details>
     <button class="btn" id="reopt" type="button">Volver a proponer la mejor combinación para cada vivienda</button>
     <div>
       <h3 style="margin-bottom:6px">Preguntas abiertas</h3>
@@ -271,6 +282,18 @@ details summary{cursor:pointer;font-weight:600}
   <section class="panel" id="v-asamblea" role="tabpanel" hidden>
     <h2>Propuesta para la asamblea</h2>
     <div class="sheet" id="sheet"></div>
+    <div class="close">
+      <h3 style="margin:0">Después de la asamblea</h3>
+      <ul>
+        <li>La oficina ayuda a la junta rectora a convocar la asamblea con este punto del orden del día.</li>
+        <li>Cada socio que quiera entrar firma su adhesión, elige sus obras y cede su ahorro a la comunidad.</li>
+        <li>La junta pide ofertas de préstamo y del préstamo puente, y busca el programa de ayudas.</li>
+      </ul>
+      <div class="row2">
+        <button class="btn solid" type="button" id="printBtn">Imprimir la propuesta</button>
+        <button class="btn" type="button" id="againBtn">Probar con otra comunidad</button>
+      </div>
+    </div>
   </section>
 
 </div>
@@ -430,10 +453,12 @@ details summary{cursor:pointer;font-weight:600}
   function noAid(){var a=A();a.pct=0;a.vuln=0;return houses.filter(function(h){return canPay(h,a);}).length;}
   function renderPlan(){
     var a=A(), T=totals();
-    document.getElementById("planFigs").innerHTML=
-      fig(T.n+" de 40","viviendas en las que compensa")+fig(fe(T.total),"inversión")+fig(fe(T.ayuda),"ayudas (supuestas)")+fig(fe(T.caeNet),"CAE, neto de costes")+
+    var cm0=T.n?T.cuota/T.n:0, sm0=T.n?T.saving/12/T.n:0;
+    document.getElementById("planFigs").innerHTML=fig(T.n+" de 40","viviendas en las que compensa","key")+fig(fe(T.fin+T.bridge),"financiación necesaria al empezar","key");
+    document.getElementById("planFigs2").innerHTML=fig(fe(T.total),"inversión")+fig(fe(T.ayuda),"ayudas (supuestas)")+fig(fe(T.caeNet),"CAE, neto de costes")+
       fig(fe(T.fin),"préstamo a la comunidad","key")+fig(fe(T.bridge),"préstamo puente hasta cobrar ayudas y CAE")+
-      fig(fe(T.fin+T.bridge),"financiación necesaria al empezar","key")+fig(noAid()+" de 40","viviendas en las que compensaría sin ayuda","bad");
+      fig(noAid()+" de 40","viviendas en las que compensaría sin ayuda","bad");
+    document.getElementById("planOutSum").textContent=T.out.length?"Quedan fuera "+T.out.length+" viviendas":"Viviendas que quedan fuera";
     var parts=[{v:T.ayuda,c:"var(--oak)",l:"Ayudas"},{v:T.caeNet,c:"var(--ochre)",l:"CAE"},{v:Math.max(0,T.total-T.ayuda-T.caeNet),c:"var(--slate)",l:"Préstamo"}];
     document.getElementById("planBar").innerHTML=parts.map(function(p){return '<div style="width:'+(T.total?p.v/T.total*100:0)+'%;background:'+p.c+'"></div>';}).join("");
     document.getElementById("planLegend").innerHTML=parts.map(function(p){return '<span><i style="background:'+p.c+'"></i>'+p.l+' '+fn(T.total?p.v/T.total*100:0)+' %</span>';}).join("");
@@ -577,6 +602,7 @@ details summary{cursor:pointer;font-weight:600}
       '<button class="btn solid" type="button" id="ceLoad">Cargar esta comunidad</button></div>';
     document.getElementById("ceLoad").addEventListener("click",function(){document.getElementById("loadArea").hidden=false;setLoaded(true);runLoad();document.getElementById("loadSteps").scrollIntoView({behavior:"smooth",block:"start"});});
   }
+  document.getElementById("tryBtn").addEventListener("click",function(){document.getElementById("ceQuery").value="Navalcierzo";renderSearch(true);});
   document.getElementById("ceSearch").addEventListener("submit",function(e){e.preventDefault();renderSearch(true);});
   document.getElementById("ceQuery").value="";
   window.addEventListener("pageshow",function(){document.getElementById("ceQuery").value="";renderSearch();});
@@ -584,6 +610,10 @@ details summary{cursor:pointer;font-weight:600}
 
   // ---------- navegación ----------
   var views=["cargar","socios","vivienda","plan","cae","asamblea"];
+  var WHO={cargar:"RetroFin carga los datos · la oficina revisa",socios:"RetroFin calcula",vivienda:"Cada socio elige sus obras",plan:"RetroFin propone · la junta rectora revisa",cae:"RetroFin prepara el expediente · un verificador acreditado comprueba",asamblea:"La asamblea decide"};
+  views.forEach(function(v){var sec=document.getElementById("v-"+v),p=document.createElement("p");p.className="who";p.textContent=WHO[v];
+    var h=sec.querySelector(":scope > h2");if(h)h.insertAdjacentElement("afterend",p);else sec.insertBefore(p,sec.firstChild);});
+
   var render={cargar:function(){renderCargar(7);},socios:renderSocios,vivienda:renderVivienda,plan:renderPlan,cae:renderCae,asamblea:renderSheet};
   function go(v,noHash){
     if(views.indexOf(v)<0)v="cargar";
@@ -609,6 +639,8 @@ details summary{cursor:pointer;font-weight:600}
   window.addEventListener("hashchange",function(){go(location.hash.slice(1),true);});
   optimise();
   document.getElementById("reopt").addEventListener("click",function(){if(window.confirm("Se borrarán los cambios hechos a mano en el paso 2. ¿Seguir?")){optimise();renderPlan();}});
+  document.getElementById("printBtn").addEventListener("click",function(){window.print();});
+  document.getElementById("againBtn").addEventListener("click",function(){document.getElementById("ceQuery").value="";renderSearch();go("cargar");document.getElementById("ceQuery").focus();});
   go(location.hash.slice(1)||"cargar",true);
 })();
 </script>
