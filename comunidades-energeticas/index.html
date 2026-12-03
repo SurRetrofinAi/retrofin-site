@@ -157,7 +157,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
   <!-- 0 -->
   <section class="panel" id="v-cargar" role="tabpanel">
     <h2>Cargar la comunidad</h2>
-    <p class="lead">La comunidad ya comparte la luz de sus placas. Busca una comunidad energética y RetroFin te enseña dónde gastan más sus socios en calefacción y qué obras les resultan rentables. Parte de las obras se paga con certificados de ahorro energético (CAE), que las empresas energéticas compran por cada MWh que se deja de consumir.</p>
+    <p class="lead">La comunidad ya comparte la luz de sus placas. Busca una comunidad energética y RetroFin cruza el Catastro con una factura de cada socio para ver quién gasta más en calefacción y qué obras le salen a cuenta. Parte de las obras se paga con certificados de ahorro energético (CAE), que las empresas energéticas compran por cada MWh que se deja de consumir.</p>
     <form class="search" id="ceSearch" role="search">
       <label for="ceQuery" class="hide-sm" style="align-self:center;color:var(--muted);font-size:13px">Buscar</label>
       <input id="ceQuery" type="search" value="" placeholder="Nombre, NIF o municipio" autocomplete="off">
@@ -266,7 +266,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
         <label for="aMult" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="aMult" checked style="width:auto"> Multiplicador de CAE para bombas de calor en obras de 2027</label>
         <label for="aYears">Plazo, años <input type="number" id="aYears" value="12" min="1" max="25" step="1"></label>
       </div>
-      <p class="foot" style="margin-top:10px">Valores de partida de la demo, estimados por RetroFin y pendientes de contrastar con fuentes [POR CONFIRMAR]: gasóleo a 0,11 €/kWh, leña a 0,06, butano a 0,15 y luz a 0,17; la bomba de calor rinde 2,8 veces la electricidad que consume a lo largo del año (SCOP), nueva o ya instalada; las casas con estufas o leña calientan el 60 % de la casa, también después de poner radiadores; no se cuenta el aumento de la potencia contratada; aislar la cubierta reduce la demanda un 15 % y cambiar ventanas un 10 %, aplicado también al agua caliente; 1.500 € de verificación si una vivienda vende sus CAE sola. La ficha RES060_FM, los multiplicadores x2 y x1,5 y la ventana de 2027 están por confirmar en la norma de CAE.</p>
+      <p class="foot" style="margin-top:10px">Valores de partida de la demo, estimados por RetroFin y pendientes de contrastar con fuentes [POR CONFIRMAR]. El gasóleo cuesta 0,11 €/kWh, la leña 0,06, el butano 0,15 y la luz 0,17. Una bomba de calor, nueva o ya instalada, da 2,8 kWh de calor por cada kWh de electricidad a lo largo del año (SCOP). Las casas con estufas o leña calientan el 60 % de la casa, y la demo mantiene ese porcentaje después de poner radiadores. No cuenta el aumento de la potencia contratada. Aislar la cubierta reduce la demanda un 15 % y cambiar ventanas un 10 %, también en el agua caliente. Si una vivienda vende sus CAE sola, paga 1.500 € de verificación. La ficha RES060_FM, los multiplicadores x2 y x1,5 y la ventana de 2027 están por confirmar en la norma de CAE.</p>
     </details>
   </section>
 
@@ -449,7 +449,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
     var v=document.getElementById("houseVerdict");
     if(c.total===0){v.innerHTML='<div class="verdict ko">Sin medidas seleccionadas.</div>';}
     else if(c.pays){v.innerHTML='<div class="verdict ok">El ahorro supera la cuota en '+fe(c.saving/12-c.cuota)+' al mes.</div>';}
-    else{v.innerHTML='<div class="verdict ko">Con estos supuestos la cuota supera el ahorro en '+fe(c.cuota-c.saving/12)+' al mes. '+(anyPays(h,a)?'Hay otra combinación de obras que sí resulta rentable: prueba a quitar alguna.':'Ninguna combinación de obras resulta rentable en esta casa. Podría entrar con más ayuda o con un plazo más largo, en el paso 3.')+'</div>';}
+    else{v.innerHTML='<div class="verdict ko">Con estos supuestos la cuota supera el ahorro en '+fe(c.cuota-c.saving/12)+' al mes. '+(anyPays(h,a)?'Otra combinación de obras sí resulta rentable. Prueba a cambiar las medidas.':'Ninguna combinación de obras resulta rentable en esta casa. Podría entrar con más ayuda o con un plazo más largo, en el paso 3.')+'</div>';}
     renderVec(c,a);
     document.getElementById("houseFoot").textContent="Hoy gasta unos "+fe(c.before)+" al año en calefacción y agua caliente, y después de las obras gastaría unos "+fe(c.after)+". El primer año ahorra "+fmwh(c.envSave+c.bdcSave)+" MWh de energía final.";
   }
@@ -493,7 +493,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
       '<div class="box"><span class="eyebrow">Cuota media por socio</span><b class="num">'+fe(cm)+'/mes</b><small style="color:var(--muted)">durante '+anos(a.years)+'</small></div>'+
       '<div class="box"><span class="eyebrow">Ahorro medio en la factura</span><b class="num">'+fe(sm)+'/mes</b><small style="color:var(--muted)">desde el primer invierno</small></div>'+
       '<div class="box big"><span class="eyebrow">Diferencia media</span><b class="num" style="color:var(--oak)">+'+fe(sm-cm)+'/mes</b><small style="color:var(--muted)">en cada una de estas viviendas el ahorro cubre la cuota</small></div>';
-    document.getElementById("planOut").textContent=T.out.length?("Quedan fuera "+T.out.length+" viviendas en las que, con estos supuestos, la cuota supera el ahorro ("+T.out.map(lbl).join(", ")+"). Ninguna combinación de obras resulta rentable en "+T.out.filter(function(h){return !anyPays(h,a);}).length+" de ellas; podrían entrar con más ayuda o con un plazo más largo."):"Con estos supuestos resulta rentable en todas las viviendas con obras.";
+    document.getElementById("planOut").textContent=T.out.length?("Quedan fuera "+T.out.length+" viviendas en las que, con estos supuestos, la cuota supera el ahorro ("+T.out.map(lbl).join(", ")+"). En "+T.out.filter(function(h){return !anyPays(h,a);}).length+" de ellas no resulta rentable ninguna combinación de obras. Podrían entrar con más ayuda o con un plazo más largo."):"Con estos supuestos resulta rentable en todas las viviendas con obras.";
   }
 
   // ---------- 4. CAE ----------
