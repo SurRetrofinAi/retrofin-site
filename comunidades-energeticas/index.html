@@ -80,6 +80,12 @@ input[type=number]{width:90px;font-family:var(--mono)}
 .bar div{height:100%}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.vecino{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.vecino h3{margin:0;font-size:17px}
+.vrow{display:grid;grid-template-columns:210px 1fr;gap:10px;align-items:center;font-size:14px}
+.vrow .bar{height:26px}
+.vrow .bar div{display:flex;align-items:center;justify-content:center;color:var(--surface);font-family:var(--mono);font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden}
+@media (max-width:600px){.vrow{grid-template-columns:1fr;gap:4px}}
 .compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .compare .box{border:1px solid var(--line);border-radius:4px;padding:14px;min-width:0}
 .compare .box.big{border:2px solid var(--ochre)}
@@ -214,6 +220,11 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
         <div class="figs" id="houseFigs"></div>
         <div id="houseVerdict"></div>
       </div>
+    </div>
+    <div class="vecino" id="vecBox">
+      <h3>Lo que paga cada mes</h3>
+      <div id="vecBars"></div>
+      <div class="legend" id="vecLegend"></div>
     </div>
     <p class="foot" id="houseFoot"></p>
   </section>
@@ -437,7 +448,20 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
     if(c.total===0){v.innerHTML='<div class="verdict ko">Sin medidas seleccionadas.</div>';}
     else if(c.pays){v.innerHTML='<div class="verdict ok">El ahorro supera la cuota en '+fe(c.saving/12-c.cuota)+' al mes.</div>';}
     else{v.innerHTML='<div class="verdict ko">Con estos supuestos la cuota supera el ahorro en '+fe(c.cuota-c.saving/12)+' al mes. Prueba con menos obras o con más ayuda.</div>';}
+    renderVec(c,a);
     document.getElementById("houseFoot").textContent="Hoy gasta unos "+fe(c.before)+" al año en calefacción y agua caliente, y después de las obras gastaría unos "+fe(c.after)+". El primer año ahorra "+fmwh(c.envSave+c.bdcSave)+" MWh de energía final.";
+  }
+
+  function renderVec(c,a){
+    var box=document.getElementById("vecBox"); box.hidden=c.total===0; if(c.total===0)return;
+    var hoy=c.before/12, desp=c.after/12, mx=Math.max(hoy,desp+c.cuota)||1;
+    var seg=function(v,col){return v>0?'<div style="width:'+(v/mx*100)+'%;background:'+col+'">'+(v/mx>0.14?fe(v):'')+'</div>':'';};
+    var row=function(t,al,inner){return '<div class="vrow"><span>'+t+'</span><div class="bar" role="img" aria-label="'+al+'">'+inner+'</div></div>';};
+    document.getElementById("vecBars").innerHTML=
+      row("Hoy","Hoy paga "+fe(hoy)+" al mes de calefacción y agua caliente",seg(hoy,"var(--slate)"))+
+      row("Con las obras, durante "+anos(a.years),"Después de las obras paga "+fe(desp)+" de energía y "+fe(c.cuota)+" de cuota al mes",seg(desp,"var(--slate)")+seg(c.cuota,"var(--ochre)"))+
+      row("Cuando acabe la cuota","Cuando acabe la cuota paga "+fe(desp)+" al mes de energía",seg(desp,"var(--slate)"));
+    document.getElementById("vecLegend").innerHTML='<span><i style="background:var(--slate)"></i>Calefacción y agua caliente</span><span><i style="background:var(--ochre)"></i>Cuota</span><span>Medias al mes a lo largo del año</span>';
   }
 
   // ---------- 3. plan ----------

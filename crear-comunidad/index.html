@@ -83,6 +83,12 @@ input[type=number]{width:90px;font-family:var(--mono)}
 .compare .box{border:1px solid var(--line);border-radius:4px;padding:14px;min-width:0}
 .compare .box.big{border:2px solid var(--ochre)}
 .compare b.num{font-family:var(--mono);font-size:24px;display:block}
+.vecino{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.vecino h3{margin:0;font-size:17px}
+.vrow{display:grid;grid-template-columns:210px 1fr;gap:10px;align-items:center;font-size:14px}
+.vrow .bar{height:26px}
+.vrow .bar div{display:flex;align-items:center;justify-content:center;color:var(--surface);font-family:var(--mono);font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden}
+@media (max-width:600px){.vrow{grid-template-columns:1fr;gap:4px}}
 .assump{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 18px;font-size:14px}
 .assump label{display:flex;justify-content:space-between;align-items:center;gap:8px}
 details summary{cursor:pointer;font-weight:600}
@@ -221,6 +227,13 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
       <div class="legend" id="finLegend" style="margin-top:6px"></div>
     </div>
     <div class="compare" id="finCompare"></div>
+    <div class="vecino" id="vecBox">
+      <h3>Lo que ve un vecino</h3>
+      <div class="filters"><label for="vecSel">Vivienda</label><select id="vecSel"></select></div>
+      <div class="figs" id="vecFigs"></div>
+      <div id="vecBars"></div>
+      <div class="legend" id="vecLegend"></div>
+    </div>
     <details open>
       <summary>Supuestos (se pueden cambiar)</summary>
       <div class="assump" style="margin-top:10px">
@@ -295,7 +308,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
   people.push({name:"Ayuntamiento (edificios municipales)",type:"ayto",town:"Navalcierzo",km:0,kwh:40000,x:192,y:188});
   people.forEach(function(p){p.ok=p.km<=25;p.rep=p.ok&&p.km<=2;});
   var members=function(){return people.filter(function(p){return p.ok;});};
-  var SIM=0.7, SURPLUS=0.04;
+  var SIM=0.7, SURPLUS=0.04, PRICE=0.17;
 
   // ---------- cálculo ----------
   function A(){var g=function(id,lo,hi,def){var v=parseFloat(document.getElementById(id).value);if(isNaN(v))v=def;return Math.min(hi,Math.max(lo,v));};
@@ -304,7 +317,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
   function calc(){
     var a=A(), kwp=roofs.reduce(function(s,x){return s+(x.sel?x.kwp:0);},0), prod=kwp*YIELD;
     var M=members(), RP=M.filter(function(p){return p.rep;}), day=RP.reduce(function(s,p){return s+p.kwh*TYPES[p.type].day;},0), dem=RP.reduce(function(s,p){return s+p.kwh;},0);
-    var direct=Math.min(prod,day*SIM), surplus=prod-direct, gross=direct*0.17+surplus*SURPLUS;
+    var direct=Math.min(prod,day*SIM), surplus=prod-direct, gross=direct*PRICE+surplus*SURPLUS;
     var cost=kwp?(kwp*a.cost+6000)*(1+a.iva):0, opex=cost*a.opex, saving=gross-opex, ayuda=Math.min(cost*a.pct,a.tope), entry=M.length*a.entry, fin=Math.max(0,cost-ayuda-entry);
     var m=a.rate/12,n=a.years*12, cuotaTot=fin===0?0:(m===0?fin/n:fin*m/(1-Math.pow(1+m,-n)));
     M.forEach(function(p){p.coef=(p.rep&&day)?p.kwh*TYPES[p.type].day/day:0;p.sav=saving*p.coef;p.cuota=cuotaTot*p.coef;});
@@ -376,7 +389,9 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
     var rk=function(p){return p.rep?2:(p.ok?1:0);};var rows=people.slice().sort(function(x,y){return rk(x)===rk(y)?(y.kwh-x.kwh):(rk(x)-rk(y));});
     var shown=showAll?rows:rows.slice(0,10);
     document.getElementById("intBody").innerHTML=shown.map(function(p){
-      return '<tr class="'+(p.ok?'':'loses')+'"><td>'+esc(p.name)+'</td><td class="hide-sm">'+esc(p.town)+(p.km?' ('+p.km+' km)':'')+'</td><td class="n">'+fn(p.kwh)+' kWh</td><td>'+(p.rep?'<span class="yes">Socio con reparto</span>':(p.ok?'<span class="no" style="color:var(--ochre)">Socio sin reparto, a '+p.km+' km</span>':'<span class="no">No puede ser socio, a '+p.km+' km</span>'))+'</td></tr>';}).join("");
+      var ck=p.rep&&p.type==="viv";return '<tr class="'+(p.ok?'':'loses')+(ck?' row':'')+'"'+(ck?' data-i="'+people.indexOf(p)+'" tabindex="0" title="Ver sus cuentas en Financiación"':'')+'><td>'+esc(p.name)+'</td><td class="hide-sm">'+esc(p.town)+(p.km?' ('+p.km+' km)':'')+'</td><td class="n">'+fn(p.kwh)+' kWh</td><td>'+(p.rep?'<span class="yes">Socio con reparto</span>':(p.ok?'<span class="no" style="color:var(--ochre)">Socio sin reparto, a '+p.km+' km</span>':'<span class="no">No puede ser socio, a '+p.km+' km</span>'))+'</td></tr>';}).join("");
+    document.querySelectorAll("#intBody tr.row").forEach(function(tr){var open=function(){curVec=+tr.dataset.i;go("financiacion");};
+      tr.addEventListener("click",open);tr.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});});
     var b=document.getElementById("intAll"); b.textContent=showAll?"Ver solo los 10 primeros":"Ver los "+people.length+" interesados";
   }
   document.getElementById("intAll").addEventListener("click",function(){showAll=!showAll;renderInt();});
@@ -398,7 +413,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
   // ---------- 3 ----------
   function renderFin(){
     var c=calc(), a=c.a;
-    if(!c.kwp){document.getElementById("finFigs").innerHTML=NOROOF;["finBar","finLegend","finCompare"].forEach(function(id){document.getElementById(id).innerHTML="";});return;}
+    if(!c.kwp){document.getElementById("finFigs").innerHTML=NOROOF;["finBar","finLegend","finCompare"].forEach(function(id){document.getElementById(id).innerHTML="";});document.getElementById("vecBox").hidden=true;return;}
     document.getElementById("finFigs").innerHTML=fig(fe(c.cost),"inversión con IVA")+fig(fe(c.ayuda),"ayuda supuesta sin convocatoria identificada, el "+fn(c.ayuda/c.cost*100)+" % de la inversión")+fig(fe(c.entry),"aportaciones de "+c.M.length+" socios")+fig(fe(c.fin),"préstamo a la comunidad, con aval","key");
     var parts=[{v:c.ayuda,c:"var(--oak)",l:"Ayuda"},{v:c.entry,c:"var(--ochre)",l:"Aportaciones"},{v:c.fin,c:"var(--slate)",l:"Préstamo"}];
     document.getElementById("finBar").innerHTML=parts.map(function(p){return '<div style="width:'+(c.cost?p.v/c.cost*100:0)+'%;background:'+p.c+'"></div>';}).join("");
@@ -409,7 +424,26 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
       '<div class="box"><span class="eyebrow">Cuota media de una vivienda</span><b class="num">'+fe(cv)+'/mes</b><small style="color:var(--muted)">durante '+anos(a.years)+', además de '+fe(a.entry)+' de entrada</small></div>'+
       '<div class="box"><span class="eyebrow">Ahorro medio en la luz</span><b class="num">'+fe(sv)+'/mes</b><small style="color:var(--muted)">desde que funcione la instalación, ya descontados los gastos</small></div>'+
       '<div class="box big"><span class="eyebrow">Diferencia</span><b class="num" style="color:'+(ok?'var(--oak)':'var(--brick)')+'">'+(ok?'+':'')+fe(sv-cv)+'/mes</b><small style="color:var(--muted)">'+(ok?'el ahorro cubre la cuota':'la cuota supera el ahorro: revisar cubiertas o supuestos')+'</small></div>';
+    renderVec(c);
   }
+  var curVec=-1;
+  function renderVec(c){
+    var box=document.getElementById("vecBox"), V=c.RP.filter(function(p){return p.type==="viv";});
+    box.hidden=!V.length; if(!V.length)return;
+    var ids=V.map(function(p){return people.indexOf(p);});
+    if(ids.indexOf(curVec)<0){var s=V.slice().sort(function(x,y){return x.kwh-y.kwh;});curVec=people.indexOf(s[Math.floor(s.length/2)]);}
+    var sel=document.getElementById("vecSel");
+    sel.innerHTML=V.map(function(p){return '<option value="'+people.indexOf(p)+'"'+(people.indexOf(p)===curVec?' selected':'')+'>'+esc(p.name.replace(/^Vivienda, /,""))+', '+fn(p.kwh)+' kWh al año</option>';}).join("");
+    var p=people[curVec], a=c.a, luz=p.kwh*PRICE/12, ah=p.sav/12, luz2=Math.max(0,luz-ah), d=ah-p.cuota;
+    document.getElementById("vecFigs").innerHTML=fig(fe(a.entry),"entrada, una vez")+fig(fe(p.cuota)+"/mes","cuota durante "+anos(a.years))+fig(fe(ah)+"/mes","ahorro en la luz")+fig((d>=0?"+":"")+fe(d)+"/mes",d>=0?"le queda cada mes":"le cuesta cada mes","key");
+    var mx=Math.max(luz,luz2+p.cuota)||1, seg=function(v,col){return v>0?'<div style="width:'+(v/mx*100)+'%;background:'+col+'">'+(v/mx>0.14?fe(v):'')+'</div>':'';};
+    document.getElementById("vecBars").innerHTML=
+      '<div class="vrow"><span>Hoy</span><div class="bar" role="img" aria-label="Hoy paga '+fe(luz)+' al mes de luz">'+seg(luz,"var(--slate)")+'</div></div>'+
+      '<div class="vrow"><span>Con la comunidad, durante '+anos(a.years)+'</span><div class="bar" role="img" aria-label="Con la comunidad paga '+fe(luz2)+' de luz y '+fe(p.cuota)+' de cuota al mes">'+seg(luz2,"var(--slate)")+seg(p.cuota,"var(--ochre)")+'</div></div>'+
+      '<div class="vrow"><span>Cuando acabe el préstamo</span><div class="bar" role="img" aria-label="Cuando acabe el préstamo paga '+fe(luz2)+' de luz al mes">'+seg(luz2,"var(--slate)")+'</div></div>';
+    document.getElementById("vecLegend").innerHTML='<span><i style="background:var(--slate)"></i>Factura de la luz</span><span><i style="background:var(--ochre)"></i>Cuota del préstamo</span><span>Medias al mes, con la luz a '+fn(PRICE,2)+' €/kWh</span>';
+  }
+  document.getElementById("vecSel").addEventListener("change",function(e){curVec=+e.target.value;renderFin();});
 
   // ---------- 4 ----------
   function renderCons(){
