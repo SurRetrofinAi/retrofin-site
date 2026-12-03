@@ -176,7 +176,7 @@ details summary{cursor:pointer;font-weight:600}
   <!-- 1 -->
   <section class="panel" id="v-interesados" role="tabpanel" hidden>
     <h2>Quién puede ser socio</h2>
-    <p class="lead">Los vecinos, negocios y el ayuntamiento se apuntan en un formulario de la oficina. RetroFin comprueba dos distancias. Para ser socio, el Real Decreto 1065/2026 admite en un municipio de este tamaño el propio municipio y los municipios vecinos a menos de 25 km, hasta 50.000 habitantes entre todos (Navalcierzo y Casas de Cierzo suman 1.820). Para recibir energía de las cubiertas hay que estar a menos de 2 km de ellas, que es el límite del autoconsumo colectivo (por confirmar con la norma vigente).</p>
+    <p class="lead">Los vecinos, negocios y el ayuntamiento se apuntan en un formulario de la oficina. RetroFin comprueba dos distancias. Para ser socio, el Real Decreto 1065/2026 admite en un municipio de este tamaño el propio municipio y los municipios vecinos a menos de 25 km, hasta 50.000 habitantes entre todos. Navalcierzo y Casas de Cierzo suman 1.820. Recibir energía de las cubiertas exige estar a menos de 2 km de ellas, el límite del autoconsumo colectivo, que falta confirmar en la norma vigente.</p>
     <div class="figs" id="intFigs"></div>
     <div class="table-wrap"><table>
       <thead><tr><th>Interesado</th><th class="hide-sm">Municipio</th><th class="n">Consumo al año</th><th>Socio y reparto</th></tr></thead>
@@ -216,7 +216,7 @@ details summary{cursor:pointer;font-weight:600}
       <div class="assump" style="margin-top:10px">
         <label for="fCost">Coste instalado sin IVA, €/kWp <input type="number" id="fCost" value="1100" min="0" max="5000" step="50"></label>
         <label for="fIva">IVA que no se recupera, % <input type="number" id="fIva" value="21" min="0" max="21" step="1"></label>
-        <label for="fOpex">Gastos anuales (mantenimiento, seguro, gestión), % de la inversión <input type="number" id="fOpex" value="1.5" min="0" max="10" step="0.5"></label>
+        <label for="fOpex">Gastos anuales de mantenimiento, seguro y gestión, % de la inversión <input type="number" id="fOpex" value="1.5" min="0" max="10" step="0.5"></label>
         <label for="fPct">Ayuda pública, % del coste <input type="number" id="fPct" value="40" min="0" max="100" step="5"></label>
         <label for="fTope">Tope de la ayuda, € <input type="number" id="fTope" value="60000" min="0" max="1000000" step="5000"></label>
         <label for="fEntry">Aportación de entrada por socio, € <input type="number" id="fEntry" value="150" min="0" max="5000" step="25"></label>
@@ -317,7 +317,7 @@ details summary{cursor:pointer;font-weight:600}
     roofNote();drawMap();
   }
   function roofNote(){var big=roofs.filter(function(x){return x.sel&&x.kwp>100;});
-    document.getElementById("roofNote").textContent=big.length?big.map(function(x){return x.name;}).join(", ")+" supera los 100 kW: su excedente no entra en la compensación simplificada y hay que venderlo en el mercado.":"";}
+    document.getElementById("roofNote").textContent=big.length?big.map(function(x){return x.name;}).join(", ")+" supera los 100 kW, así que su excedente no entra en la compensación simplificada y hay que venderlo en el mercado.":"";}
   var norm=function(t){return String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s/g,"");};
   var loaded=false;
   function setLoaded(v){loaded=v;var nb=document.querySelector("#v-municipio .next-step");if(nb)nb.hidden=!v;}
@@ -344,11 +344,11 @@ details summary{cursor:pointer;font-weight:600}
     var M=members(), out=people.filter(function(p){return !p.ok;});
     var cnt=function(t){return M.filter(function(p){return p.type===t;}).length;};
     var RP=M.filter(function(p){return p.rep;});
-    document.getElementById("intFigs").innerHTML=fig(people.length,"interesados")+fig(M.length,"pueden ser socios","key")+fig(RP.length,"reciben energía (a menos de 2 km)")+fig(cnt("viv"),"viviendas")+fig(cnt("neg")+cnt("ayto"),"negocios ("+cnt("neg")+") y ayuntamiento")+fig(out.length,"fuera de los 25 km","bad");
+    document.getElementById("intFigs").innerHTML=fig(people.length,"interesados")+fig(M.length,"pueden ser socios","key")+fig(RP.length,"reciben energía, a menos de 2 km")+fig(cnt("viv"),"viviendas")+fig(cnt("neg")+cnt("ayto"),cnt("neg")+" negocios y el ayuntamiento")+fig(out.length,"fuera de los 25 km","bad");
     var rk=function(p){return p.rep?2:(p.ok?1:0);};var rows=people.slice().sort(function(x,y){return rk(x)===rk(y)?(y.kwh-x.kwh):(rk(x)-rk(y));});
     var shown=showAll?rows:rows.slice(0,10);
     document.getElementById("intBody").innerHTML=shown.map(function(p){
-      return '<tr class="'+(p.ok?'':'loses')+'"><td>'+esc(p.name)+'</td><td class="hide-sm">'+esc(p.town)+(p.km?' ('+p.km+' km)':'')+'</td><td class="n">'+fn(p.kwh)+' kWh</td><td>'+(p.rep?'<span class="yes">Socio con reparto</span>':(p.ok?'<span class="no" style="color:var(--ochre)">Socio sin reparto: '+p.km+' km</span>':'<span class="no">No puede ser socio: '+p.km+' km</span>'))+'</td></tr>';}).join("");
+      return '<tr class="'+(p.ok?'':'loses')+'"><td>'+esc(p.name)+'</td><td class="hide-sm">'+esc(p.town)+(p.km?' ('+p.km+' km)':'')+'</td><td class="n">'+fn(p.kwh)+' kWh</td><td>'+(p.rep?'<span class="yes">Socio con reparto</span>':(p.ok?'<span class="no" style="color:var(--ochre)">Socio sin reparto, a '+p.km+' km</span>':'<span class="no">No puede ser socio, a '+p.km+' km</span>'))+'</td></tr>';}).join("");
     var b=document.getElementById("intAll"); b.textContent=showAll?"Ver solo los 10 primeros":"Ver los "+people.length+" interesados";
   }
   document.getElementById("intAll").addEventListener("click",function(){showAll=!showAll;renderInt();});
@@ -364,14 +364,14 @@ details summary{cursor:pointer;font-weight:600}
     document.getElementById("instLegend").innerHTML=parts.map(function(p){return '<span><i style="background:'+p.c+'"></i>'+p.l+' '+fn(c.prod?p.v/c.prod*100:0)+' %</span>';}).join("");
     document.getElementById("coefBody").innerHTML=["viv","neg","ayto"].map(function(t){var g=c.RP.filter(function(p){return p.type===t;});var co=g.reduce(function(s,p){return s+p.coef;},0),sv=g.reduce(function(s,p){return s+p.sav;},0);
       return '<tr><td>'+TYPES[t].name+'</td><td class="n">'+g.length+'</td><td class="n">'+fn(co*100,1)+' %</td><td class="n">'+fe(g.length?sv/g.length:0)+'</td></tr>';}).join("")+
-      (c.M.length>c.RP.length?'<tr><td>Socios sin reparto (más de 2 km)</td><td class="n">'+(c.M.length-c.RP.length)+'</td><td class="n">0 %</td><td class="n">0 €</td></tr>':'');
+      (c.M.length>c.RP.length?'<tr><td>Socios a más de 2 km, sin reparto</td><td class="n">'+(c.M.length-c.RP.length)+'</td><td class="n">0 %</td><td class="n">0 €</td></tr>':'');
   }
 
   // ---------- 3 ----------
   function renderFin(){
     var c=calc(), a=c.a;
     if(!c.kwp){document.getElementById("finFigs").innerHTML=NOROOF;["finBar","finLegend","finCompare"].forEach(function(id){document.getElementById(id).innerHTML="";});return;}
-    document.getElementById("finFigs").innerHTML=fig(fe(c.cost),"inversión con IVA")+fig(fe(c.ayuda),"ayuda supuesta ("+fn(c.ayuda/c.cost*100)+" % efectivo), sin convocatoria identificada")+fig(fe(c.entry),"aportaciones de "+c.M.length+" socios")+fig(fe(c.fin),"préstamo a la comunidad, con aval","key");
+    document.getElementById("finFigs").innerHTML=fig(fe(c.cost),"inversión con IVA")+fig(fe(c.ayuda),"ayuda supuesta sin convocatoria identificada, el "+fn(c.ayuda/c.cost*100)+" % de la inversión")+fig(fe(c.entry),"aportaciones de "+c.M.length+" socios")+fig(fe(c.fin),"préstamo a la comunidad, con aval","key");
     var parts=[{v:c.ayuda,c:"var(--oak)",l:"Ayuda"},{v:c.entry,c:"var(--ochre)",l:"Aportaciones"},{v:c.fin,c:"var(--slate)",l:"Préstamo"}];
     document.getElementById("finBar").innerHTML=parts.map(function(p){return '<div style="width:'+(c.cost?p.v/c.cost*100:0)+'%;background:'+p.c+'"></div>';}).join("");
     document.getElementById("finLegend").innerHTML=parts.map(function(p){return '<span><i style="background:'+p.c+'"></i>'+p.l+' '+fn(c.cost?p.v/c.cost*100:0)+' %</span>';}).join("");
@@ -389,14 +389,14 @@ details summary{cursor:pointer;font-weight:600}
     var items=[
       ["ok","Forma jurídica propuesta: cooperativa de consumidores y usuarios","Borrador de estatutos generado"],
       ["ok","Un voto por socio","Incluido en el borrador de estatutos"],
-      [out.length?"part":"ok","Proximidad de los socios",c.M.length+" de "+people.length+" interesados pueden ser socios y "+c.RP.length+" reciben energía. Casas de Cierzo (14 km) entra sin reparto; "+out.map(function(p){return p.town+" ("+p.km+" km)";}).join(", ")+" queda fuera"],
+      [out.length?"part":"ok","Proximidad de los socios",c.M.length+" de "+people.length+" interesados pueden ser socios y "+c.RP.length+" reciben energía. Casas de Cierzo, a 14 km, entra sin reparto y "+out.map(function(p){return p.town+", a "+p.km+" km,";}).join(" ")+" queda fuera"],
       ["ok","Acuerdo de reparto","Borrador con "+c.RP.length+" coeficientes, uno por socio que recibe energía"],
       ["wait","Asamblea constituyente y alta de la entidad (NIF, registro de cooperativas)","Pendiente"],
-      ["wait","Uso de las cubiertas municipales (concesión o cesión, por el procedimiento patrimonial que corresponda)","Pendiente de acuerdo con el ayuntamiento"],
-      ["wait","Solicitud de ayudas","Pendiente: no hay convocatoria identificada"],
+      ["wait","Concesión o cesión de las cubiertas municipales, por el procedimiento patrimonial que corresponda","Pendiente de acuerdo con el ayuntamiento"],
+      ["wait","Solicitud de ayudas","Pendiente, sin convocatoria identificada"],
       ["wait","Préstamo con aval del ayuntamiento o de la Diputación","Pendiente"],
       ["wait","Licencia de obra o declaración responsable, según el municipio","Pendiente"],
-      ["wait","Permisos de acceso y conexión con la distribuidora (con excedentes de más de 15 kW)","Pendiente"],
+      ["wait","Permisos de acceso y conexión con la distribuidora, necesarios con más de 15 kW de excedentes","Pendiente"],
       ["wait","Código de autoconsumo (CAU) con la distribuidora","Pendiente"],
       ["wait","Notificación del acuerdo de reparto a la distribuidora","Pendiente"],
       ["wait","Inscripción en el registro de autoconsumo de la comunidad autónoma","Pendiente"]];

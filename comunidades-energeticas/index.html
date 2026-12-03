@@ -241,7 +241,7 @@ details summary{cursor:pointer;font-weight:600}
         <label for="aFee">Verificación e intermediación, % del CAE <input type="number" id="aFee" value="15" min="0" max="60" step="5"></label>
         <label for="aRate">Interés del préstamo, % <input type="number" id="aRate" value="4" min="0" max="15" step="0.25"></label>
         <label for="aMonths">Meses hasta cobrar ayudas y CAE <input type="number" id="aMonths" value="18" min="0" max="48" step="1"></label>
-        <label for="aMult" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="aMult" checked style="width:auto"> Multiplicador de CAE para bombas de calor (obras de 2027)</label>
+        <label for="aMult" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="aMult" checked style="width:auto"> Multiplicador de CAE para bombas de calor en obras de 2027</label>
         <label for="aYears">Plazo, años <input type="number" id="aYears" value="12" min="1" max="25" step="1"></label>
       </div>
     </details>
@@ -250,7 +250,7 @@ details summary{cursor:pointer;font-weight:600}
   <!-- 4 -->
   <section class="panel" id="v-cae" role="tabpanel" hidden>
     <h2>Por qué agrupar los CAE</h2>
-    <p class="lead">El multiplicador x2 de la ficha de bombas de calor (RES060_FM) es para sustituir calderas de gasóleo o gas, con un x1,5 más para hogares vulnerables. Las casas con estufas de butano o radiadores eléctricos cuentan aquí con x1 hasta confirmar si entran.</p>
+    <p class="lead">La ficha RES060_FM da un multiplicador x2 por sustituir calderas de gasóleo o gas, y un x1,5 más si el hogar es vulnerable. Las casas con estufas de butano o radiadores eléctricos cuentan aquí con x1 hasta confirmar si entran.</p>
     <p class="lead">Un certificado de ahorro energético (CAE) equivale a 1 kWh de energía final ahorrada el primer año. Para cobrarlo hay que justificar el ahorro ante un verificador acreditado y venderlo mediante un convenio con un sujeto obligado o delegado. Si cada casa lo hace sola, cada una negocia su convenio y encarga su verificación. Si los socios ceden su ahorro a la comunidad, hay un solo convenio para todo el lote, aunque cada obra se siga justificando y verificando.</p>
     <div class="compare" id="caeCompare"></div>
     <div class="table-wrap"><table>
@@ -394,7 +394,7 @@ details summary{cursor:pointer;font-weight:600}
     var bdcDesc;
     if(h.fuel==="bomba") bdcDesc="Ya tiene bomba de calor.";
     else {
-      bdcDesc="Sustituye "+F.name.toLowerCase()+" por electricidad de red"+(F.emis?"; incluye radiadores, que la casa no tiene":"")+". Multiplicador de CAE x"+fn(multOf(h,a),1).replace(",0","")+(multOf(h,a)===3?" (x2 por sustituir la caldera en una vivienda unifamiliar y x1,5 por hogar vulnerable)":multOf(h,a)===2?" por sustituir la caldera en una vivienda unifamiliar":(h.fuel==="butano"?", porque el x2 es para sustituir calderas (por confirmar si cubre estufas y radiadores)":"")+".");
+      bdcDesc="Sustituye "+F.name.toLowerCase()+" por electricidad de red"+(F.emis?"; incluye radiadores, que la casa no tiene":"")+". Multiplicador de CAE x"+fn(multOf(h,a),1).replace(",0","")+(multOf(h,a)===3?", x2 por sustituir la caldera en una vivienda unifamiliar y x1,5 por hogar vulnerable":multOf(h,a)===2?" por sustituir la caldera en una vivienda unifamiliar":(h.fuel==="butano"?", porque el x2 es para sustituir calderas y falta confirmar si cubre estufas y radiadores":"")+".");
       if(h.fuel==="lena") bdcDesc+=" Con leña barata suele no compensar, así que RetroFin no la propone por defecto.";
     }
     var ms=[
@@ -409,7 +409,7 @@ details summary{cursor:pointer;font-weight:600}
     document.querySelectorAll("#houseMeasures input").forEach(function(inp){inp.addEventListener("change",function(){h.sel[inp.dataset.k]=inp.checked;renderVivienda();});});
     document.getElementById("houseFigs").innerHTML=
       fig(fe(c.total),"inversión")+fig(fe(c.ayuda),"ayuda pública (supuesta)")+fig(fe(c.caeNet),"CAE neto ("+fmwh(c.cae)+" MWh)")+
-      fig(fe(c.fin),"a financiar")+fig(fe(c.cuota)+"/mes","cuota ("+anos(a.years)+", con los intereses del puente)","key")+fig(fe(c.saving/12)+"/mes","ahorro en la factura","key");
+      fig(fe(c.fin),"a financiar")+fig(fe(c.cuota)+"/mes","cuota a "+anos(a.years)+", con los intereses del puente","key")+fig(fe(c.saving/12)+"/mes","ahorro en la factura","key");
     var v=document.getElementById("houseVerdict");
     if(c.total===0){v.innerHTML='<div class="verdict ko">Sin medidas seleccionadas.</div>';}
     else if(c.pays){v.innerHTML='<div class="verdict ok">El ahorro supera la cuota en '+fe(c.saving/12-c.cuota)+' al mes.</div>';}
@@ -451,7 +451,7 @@ details summary{cursor:pointer;font-weight:600}
     var a=A(), T=totals();
     var avg=T.n?T.cae/T.n:0;
     document.getElementById("caeCompare").innerHTML=
-      '<div class="box"><span class="eyebrow">Una vivienda media, sola</span><b class="num">'+fmwh(avg)+' MWh</b><small style="color:var(--muted)">'+fe(avg/1000*a.price*(1-a.fee))+' netos, menos unos '+fe(VERIF)+' de verificación que paga entera: le quedan '+fe(Math.max(0,avg/1000*a.price*(1-a.fee)-VERIF))+'. Además, a un comprador no suele interesarle un lote tan pequeño.</small></div>'+
+      '<div class="box"><span class="eyebrow">Una vivienda media, sola</span><b class="num">'+fmwh(avg)+' MWh</b><small style="color:var(--muted)">'+fe(avg/1000*a.price*(1-a.fee))+' netos, menos unos '+fe(VERIF)+' de verificación que paga entera, así que le quedan '+fe(Math.max(0,avg/1000*a.price*(1-a.fee)-VERIF))+'. A un comprador, además, no suele interesarle un lote tan pequeño.</small></div>'+
       '<div class="box big"><span class="eyebrow">El lote de la comunidad</span><b class="num">'+fmwh(T.cae)+' MWh</b><small style="color:var(--muted)">'+fe(T.caeGross)+' en bruto a '+a.price+' €/MWh, que quedan en '+fe(T.caeNet)+' tras pagar un '+fn(a.fee*100)+' % de verificación e intermediación. Un solo convenio para '+T.n+' casas.</small></div>';
     var rows=[
       ["Aislar la cubierta",T.ncub,T.cub,1],
@@ -478,7 +478,7 @@ details summary{cursor:pointer;font-weight:600}
     document.getElementById("sheet").innerHTML=
       '<div class="eyebrow">Comunidad Energética de Navalcierzo · punto del orden del día</div>'+
       '<h2>Segunda fase: rehabilitar las casas de los socios</h2>'+
-      '<p>Se propone un plan de obras en las '+T.n+' viviendas socias en las que el ahorro cubre la cuota: '+[[T.ncub,"aislamiento de cubierta en "+T.ncub],[T.nven,"cambio de ventanas en "+T.nven],[T.nb+T.nb1+T.nbv,"bomba de calor en "+(T.nb+T.nb1+T.nbv)+(T.nbv?", de ellas "+T.nbv+" en hogares vulnerables":"")]].filter(function(x){return x[0]>0;}).map(function(x){return x[1];}).join("; ")+'. Las demás pueden sumarse más adelante con otras medidas o condiciones.</p>'+
+      '<p>Se propone un plan de obras en las '+T.n+' viviendas socias en las que el ahorro cubre la cuota, con '+[[T.ncub,"aislamiento de cubierta en "+T.ncub],[T.nven,"cambio de ventanas en "+T.nven],[T.nb+T.nb1+T.nbv,"bomba de calor en "+(T.nb+T.nb1+T.nbv)+(T.nbv?", de ellas "+T.nbv+" en hogares vulnerables":"")]].filter(function(x){return x[0]>0;}).map(function(x){return x[1];}).reduce(function(acc,x,i,arr){return acc+(i===0?"":(i===arr.length-1?" y ":", "))+x;},"")+'. Las demás pueden sumarse más adelante con otras medidas o condiciones.</p>'+
       '<div class="table-wrap"><table><tbody>'+
       '<tr><td>Inversión estimada</td><td class="n">'+fe(T.total)+'</td></tr>'+
       '<tr><td>Ayudas públicas (programa por identificar)</td><td class="n">'+fe(T.ayuda)+'</td></tr>'+
@@ -534,7 +534,7 @@ details summary{cursor:pointer;font-weight:600}
       ["ok","Renta por sección censal (INE)","2 secciones censales; una por debajo de la renta media provincial"],
       [dd===40?"ok":"part","Consumo eléctrico por horas (Datadis)",dd+" de 40 socios han autorizado el acceso"],
       [fa===40?"ok":"part","Calefacción: factura o formulario del socio",fa+" de 40 recibidas; el resto se estima por superficie y año"],
-      ["ok","Hogar vulnerable: acreditación del socio",houses.filter(function(h){return h.vuln;}).length+" socios acreditan bono social o informe de servicios sociales"]];
+      ["ok","Acreditación de hogar vulnerable",houses.filter(function(h){return h.vuln;}).length+" socios acreditan bono social o informe de servicios sociales"]];
   }
   var loadTimer=null;
   function renderCargar(upTo){
