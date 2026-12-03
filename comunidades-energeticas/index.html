@@ -11,7 +11,7 @@
 /* Layout: ficha técnica de oficina municipal, columna izquierda ancha, pestañas como carpetas de expediente */
 :root{
   --bg:#ECEFEE; --surface:#FFFFFF; --line:#C9D1D0; --ink:#1F2A2E; --muted:#5B6B70;
-  --slate:#3F5560; --ochre:#A86A12; --ochre-soft:#F3E3C4; --oak:#4F6B3A; --oak-soft:#DDE7D3; --brick:#9C3F2A; --brick-soft:#F1DAD3;
+  --slate:#3F5560; --ochre:#955E0F; --ochre-soft:#F3E3C4; --oak:#4F6B3A; --oak-soft:#DDE7D3; --brick:#9C3F2A; --brick-soft:#F1DAD3;
   --display:"Overpass",system-ui,sans-serif; --body:"Overpass",system-ui,sans-serif; --mono:"Overpass Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -114,7 +114,7 @@ details summary{cursor:pointer;font-weight:600}
 .search{display:flex;gap:8px;flex-wrap:wrap}
 .search input{font:inherit;flex:1 1 220px;min-width:0;background:var(--surface);color:var(--ink);border:1px solid var(--ink);border-radius:3px;padding:7px 10px}
 .btn.solid{background:var(--ink);color:var(--surface)}
-.ficha{border:1px solid var(--line);border-left:4px solid var(--ochre);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.ficha{border:1px solid var(--line);border-top:3px solid var(--ochre);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .ficha dl{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:4px 12px;margin:0;font-size:14px}
 .ficha dt{color:var(--muted)}
 .ficha dd{margin:0}
@@ -157,7 +157,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
   <!-- 0 -->
   <section class="panel" id="v-cargar" role="tabpanel">
     <h2>Cargar la comunidad</h2>
-    <p class="lead">La comunidad ya comparte la luz de sus placas. Busca una comunidad energética y RetroFin te enseña dónde gastan más sus socios en calefacción y qué obras les compensan.</p>
+    <p class="lead">La comunidad ya comparte la luz de sus placas. Busca una comunidad energética y RetroFin te enseña dónde gastan más sus socios en calefacción y qué obras les resultan rentables. Parte de las obras se paga con certificados de ahorro energético (CAE), que las empresas energéticas compran por cada MWh que se deja de consumir.</p>
     <form class="search" id="ceSearch" role="search">
       <label for="ceQuery" class="hide-sm" style="align-self:center;color:var(--muted);font-size:13px">Buscar</label>
       <input id="ceQuery" type="search" value="" placeholder="Nombre, NIF o municipio" autocomplete="off">
@@ -193,7 +193,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
   <!-- 1 -->
   <section class="panel" id="v-socios" role="tabpanel" hidden>
     <h2>Dónde está el ahorro</h2>
-    <p class="lead">Las placas del polideportivo ya abaratan la luz de los 40 socios. Donde más se gasta ahora es en calefacción. Con el catastro y una factura de cada casa, RetroFin busca qué obras ahorran más sin que la cuota del préstamo supere ese ahorro. Los supuestos de ayudas, CAE y préstamo se cambian en el paso 3.</p>
+    <p class="lead">Las placas del polideportivo ya abaratan la luz de los 40 socios. Donde más se gasta ahora es en calefacción. Con el Catastro y una factura de cada casa, RetroFin busca qué obras ahorran más sin que la cuota del préstamo supere ese ahorro. Los supuestos de ayudas, CAE y préstamo se cambian en el paso 3.</p>
     <div class="figs" id="sociosFigs"></div>
     <div class="filters">
       <label for="fFuel">Calefacción</label>
@@ -232,7 +232,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
   <!-- 3 -->
   <section class="panel" id="v-plan" role="tabpanel" hidden>
     <h2>El plan de la comunidad</h2>
-    <p class="lead">En el plan entran las casas donde el ahorro cubre la cuota, con las obras propuestas para cada una, que se pueden cambiar en la pestaña 2. Lo que no pagan las ayudas ni los CAE lo pone un préstamo a la comunidad, y cada socio devuelve su parte con una cuota mensual.</p>
+    <p class="lead">En el plan entran las casas donde el ahorro cubre la cuota, con las obras propuestas para cada una, que se pueden cambiar en el paso 2. Lo que no pagan las ayudas ni los CAE lo pone un préstamo a la comunidad, y cada socio devuelve su parte con una cuota mensual.</p>
     <div class="figs" id="planFigs"></div>
     <div>
       <h3 style="margin-bottom:6px">Cómo se paga la inversión</h3>
@@ -266,6 +266,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
         <label for="aMult" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="aMult" checked style="width:auto"> Multiplicador de CAE para bombas de calor en obras de 2027</label>
         <label for="aYears">Plazo, años <input type="number" id="aYears" value="12" min="1" max="25" step="1"></label>
       </div>
+      <p class="foot" style="margin-top:10px">Valores de partida de la demo, estimados por RetroFin y pendientes de contrastar con fuentes [POR CONFIRMAR]: gasóleo a 0,11 €/kWh, leña a 0,06, butano a 0,15 y luz a 0,17; la bomba de calor rinde 2,8 veces la electricidad que consume a lo largo del año (SCOP), nueva o ya instalada; las casas con estufas o leña calientan el 60 % de la casa, también después de poner radiadores; no se cuenta el aumento de la potencia contratada; aislar la cubierta reduce la demanda un 15 % y cambiar ventanas un 10 %, aplicado también al agua caliente; 1.500 € de verificación si una vivienda vende sus CAE sola. La ficha RES060_FM, los multiplicadores x2 y x1,5 y la ventana de 2027 están por confirmar en la norma de CAE.</p>
     </details>
   </section>
 
@@ -329,7 +330,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
   var FUEL={gasoleo:{name:"Gasóleo",p:0.11,eff:0.85,cls:"t-gasoleo",emis:false},
             lena:{name:"Leña",p:0.06,eff:0.55,cls:"t-lena",emis:true},
             butano:{name:"Butano y eléctrica",p:0.15,eff:0.95,cls:"t-butano",emis:true},
-            bomba:{name:"Bomba de calor",p:0.17,eff:3.2,cls:"t-bomba",emis:false}};
+            bomba:{name:"Bomba de calor",p:0.17,eff:2.8,cls:"t-bomba",emis:false}};
   var ELEC=0.17, SCOP=2.8, PART=0.6, VERIF=1500; // PART: las casas con estufas o leña calientan solo parte de la casa
 
   function A(){
@@ -358,7 +359,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
     var before=E0*F.p, after=bdc?E1*ELEC:E1*F.p;
     var pct=Math.min(1,a.pct+(h.vuln?a.vuln:0));
     var ayuda=Math.min(total*pct,a.tope);
-    var caeGross=cae/1000*a.price, caeNet=caeGross*(1-a.fee);
+    var caeGross=cae/1000*a.price, caeNet=Math.min(caeGross*(1-a.fee),Math.max(0,total-ayuda));
     var bridge=ayuda+caeNet, bridgeInt=bridge*a.rate*a.months/12;
     var fin=Math.max(0,total-ayuda-caeNet)+(total>0?bridgeInt:0);
     var m=a.rate/12,n=a.years*12;
@@ -371,6 +372,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
   var COMBOS=[];[0,1].forEach(function(c){[0,1].forEach(function(v){[0,1].forEach(function(b){COMBOS.push({cub:!!c,ven:!!v,bdc:!!b});});});});
   function canPay(h,a){var ok=false;COMBOS.forEach(function(cb){if(ok)return;if(cb.bdc&&(h.fuel==="bomba"||h.fuel==="lena"))return;if(!cb.cub&&!cb.ven&&!cb.bdc)return;
       var old=h.sel;h.sel=cb;if(calc(h,a).pays)ok=true;h.sel=old;});return ok;}
+  function anyPays(h,a){var old=h.sel,ok=COMBOS.some(function(cb){if(cb.bdc&&(h.fuel==="bomba"||h.fuel==="lena"))return false;if(!cb.cub&&!cb.ven&&!cb.bdc)return false;h.sel=cb;var r=calc(h,a).pays;return r;});h.sel=old;return ok;}
   function optimise(){var a=A();houses.forEach(function(h){
     var best=null,bestS=-1;
     COMBOS.forEach(function(cb){if(cb.bdc&&(h.fuel==="bomba"||h.fuel==="lena"))return;if(!cb.cub&&!cb.ven&&!cb.bdc)return;
@@ -399,7 +401,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
     var pays=all.filter(function(x){return x.c.pays;}).length;
     document.getElementById("sociosFigs").innerHTML=
       fig(fe(gast),"gasto anual en calefacción y agua caliente")+fig(cnt("gasoleo"),"calientan con gasóleo")+fig(cnt("lena"),"calientan con leña")+
-      fig(houses.filter(function(h){return h.vuln;}).length,"hogares vulnerables")+fig(pays+" de 40","viviendas en las que compensa","key");
+      fig(houses.filter(function(h){return h.vuln;}).length,"hogares vulnerables")+fig(pays+" de 40","viviendas en las que resulta rentable","key");
     var rows=all.filter(function(x){return (!ff||x.h.fuel===ff)&&(!fv||x.h.vuln);})
       .sort(function(x,y){return y.c.saving-x.c.saving;});
     var shown=showAll||ff||fv?rows:rows.slice(0,10);
@@ -429,7 +431,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
     if(h.fuel==="bomba") bdcDesc="Ya tiene bomba de calor.";
     else {
       bdcDesc="Sustituye "+F.name.toLowerCase()+" por electricidad de red"+(F.emis?"; incluye radiadores, que la casa no tiene":"")+". Multiplicador de CAE x"+fn(multOf(h,a),1).replace(",0","")+(multOf(h,a)===3?", x2 por sustituir la caldera en una vivienda unifamiliar y x1,5 por hogar vulnerable":multOf(h,a)===2?" por sustituir la caldera en una vivienda unifamiliar":(h.fuel==="butano"?", porque el x2 es para sustituir calderas y falta confirmar si cubre estufas y radiadores":"")+".");
-      if(h.fuel==="lena") bdcDesc+=" Con leña barata suele no compensar, así que RetroFin no la propone por defecto.";
+      if(h.fuel==="lena") bdcDesc+=" Con leña barata no suele resultar rentable, así que RetroFin no la propone por defecto.";
     }
     var ms=[
       {k:"cub",t:"Aislar la cubierta",d:"Reduce la demanda de calefacción un 15 %.",cost:cubCost(h),ok:true},
@@ -440,26 +442,26 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
       var on=h.sel[m.k]&&m.ok;
       return '<label class="measure'+(on?'':' off')+'" for="m-'+m.k+'"><input type="checkbox" id="m-'+m.k+'" data-k="'+m.k+'"'+(on?' checked':'')+(m.ok?'':' disabled')+'><span><b>'+m.t+'</b><small>'+m.d+'</small></span><span class="n">'+(m.ok?fe(m.cost):'')+'</span></label>';
     }).join("");
-    document.querySelectorAll("#houseMeasures input").forEach(function(inp){inp.addEventListener("change",function(){h.sel[inp.dataset.k]=inp.checked;renderVivienda();});});
+    document.querySelectorAll("#houseMeasures input").forEach(function(inp){inp.addEventListener("change",function(){h.sel[inp.dataset.k]=inp.checked;renderVivienda();var f=document.getElementById("m-"+inp.dataset.k);if(f)f.focus();});});
     document.getElementById("houseFigs").innerHTML=
       fig(fe(c.total),"inversión")+fig(fe(c.ayuda),"ayuda pública (supuesta)")+fig(fe(c.caeNet),"CAE neto ("+fmwh(c.cae)+" MWh)")+
       fig(fe(c.fin),"a financiar")+fig(fe(c.cuota)+"/mes","cuota a "+anos(a.years)+", con los intereses del puente","key")+fig(fe(c.saving/12)+"/mes","ahorro en la factura","key");
     var v=document.getElementById("houseVerdict");
     if(c.total===0){v.innerHTML='<div class="verdict ko">Sin medidas seleccionadas.</div>';}
     else if(c.pays){v.innerHTML='<div class="verdict ok">El ahorro supera la cuota en '+fe(c.saving/12-c.cuota)+' al mes.</div>';}
-    else{v.innerHTML='<div class="verdict ko">Con estos supuestos la cuota supera el ahorro en '+fe(c.cuota-c.saving/12)+' al mes. Prueba con menos obras o con más ayuda.</div>';}
+    else{v.innerHTML='<div class="verdict ko">Con estos supuestos la cuota supera el ahorro en '+fe(c.cuota-c.saving/12)+' al mes. '+(anyPays(h,a)?'Hay otra combinación de obras que sí resulta rentable: prueba a quitar alguna.':'Ninguna combinación de obras resulta rentable en esta casa. Podría entrar con más ayuda o con un plazo más largo, en el paso 3.')+'</div>';}
     renderVec(c,a);
     document.getElementById("houseFoot").textContent="Hoy gasta unos "+fe(c.before)+" al año en calefacción y agua caliente, y después de las obras gastaría unos "+fe(c.after)+". El primer año ahorra "+fmwh(c.envSave+c.bdcSave)+" MWh de energía final.";
   }
 
   function renderVec(c,a){
     var box=document.getElementById("vecBox"); box.hidden=c.total===0; if(c.total===0)return;
-    var hoy=c.before/12, desp=c.after/12, mx=Math.max(hoy,desp+c.cuota)||1;
-    var seg=function(v,col){return v>0?'<div style="width:'+(v/mx*100)+'%;background:'+col+'">'+(v/mx>0.14?fe(v):'')+'</div>':'';};
+    var hoy=Math.round(c.before/12), desp=Math.round(c.after/12), cu=Math.round(c.cuota), mx=Math.max(hoy,desp+cu)||1;
+    var seg=function(v,col){return v>0?'<div style="width:'+(v/mx*100)+'%;background:'+col+'">'+(v/mx>0.1?fe(v):'')+'</div>':'';};
     var row=function(t,al,inner){return '<div class="vrow"><span>'+t+'</span><div class="bar" role="img" aria-label="'+al+'">'+inner+'</div></div>';};
     document.getElementById("vecBars").innerHTML=
       row("Hoy","Hoy paga "+fe(hoy)+" al mes de calefacción y agua caliente",seg(hoy,"var(--slate)"))+
-      row("Con las obras, durante "+anos(a.years),"Después de las obras paga "+fe(desp)+" de energía y "+fe(c.cuota)+" de cuota al mes",seg(desp,"var(--slate)")+seg(c.cuota,"var(--ochre)"))+
+      row("Con las obras, durante "+anos(a.years),"Después de las obras paga "+fe(desp)+" de energía y "+fe(cu)+" de cuota al mes",seg(desp,"var(--slate)")+seg(cu,"var(--ochre)"))+
       row("Cuando acabe la cuota","Cuando acabe la cuota paga "+fe(desp)+" al mes de energía",seg(desp,"var(--slate)"));
     document.getElementById("vecLegend").innerHTML='<span><i style="background:var(--slate)"></i>Calefacción y agua caliente</span><span><i style="background:var(--ochre)"></i>Cuota</span><span>Medias al mes a lo largo del año</span>';
   }
@@ -470,29 +472,28 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
     houses.forEach(function(h){var c=calc(h,a); if(!c.pays){if(c.total>0)T.out.push(h);return;} T.n++;
       T.total+=c.total;T.ayuda+=c.ayuda;T.cae+=c.cae;T.caeGross+=c.caeGross;T.caeNet+=c.caeNet;T.fin+=c.fin;T.cuota+=c.cuota;T.saving+=c.saving;
       T.bridge+=c.bridge; T.env+=c.envSave; T.cub+=c.cubSave; T.ven+=c.venSave;
-      if(c.bdc){ var mm=c.multB; if(mm===3){T.bdcV+=c.bdcSave;T.nbv++;} else if(mm===2){T.bdc+=c.bdcSave;T.nb++;} else {T.bdc1+=c.bdcSave;T.nb1++;} }
+      if(c.bdc){ var gs=h.fuel==="gasoleo"; if(gs&&h.vuln){T.bdcV+=c.bdcSave;T.nbv++;} else if(gs){T.bdc+=c.bdcSave;T.nb++;} else {T.bdc1+=c.bdcSave;T.nb1++;} }
       if(h.sel.cub)T.ncub++; if(h.sel.ven)T.nven++; if(h.cee)T.cee++;});
     return T;
   }
   function noAid(){var a=A();a.pct=0;a.vuln=0;return houses.filter(function(h){return canPay(h,a);}).length;}
   function renderPlan(){
     var a=A(), T=totals();
-    var cm0=T.n?T.cuota/T.n:0, sm0=T.n?T.saving/12/T.n:0;
-    document.getElementById("planFigs").innerHTML=fig(T.n+" de 40","viviendas en las que compensa","key")+fig(fe(T.fin+T.bridge),"financiación necesaria al empezar","key");
+    document.getElementById("planFigs").innerHTML=fig(T.n+" de 40","viviendas en las que resulta rentable","key")+fig(fe(T.fin+T.bridge),"financiación necesaria, con los intereses del puente","key");
     document.getElementById("planFigs2").innerHTML=fig(fe(T.total),"inversión")+fig(fe(T.ayuda),"ayudas (supuestas)")+fig(fe(T.caeNet),"CAE, neto de costes")+
       fig(fe(T.fin),"préstamo a la comunidad","key")+fig(fe(T.bridge),"préstamo puente hasta cobrar ayudas y CAE")+
-      fig(noAid()+" de 40","viviendas en las que compensaría sin ayuda","bad");
+      fig(noAid()+" de 40","viviendas en las que resultaría rentable sin ayuda, con la mejor combinación de obras","bad");
     document.getElementById("planOutSum").textContent=T.out.length?"Quedan fuera "+T.out.length+" viviendas":"Viviendas que quedan fuera";
     var parts=[{v:T.ayuda,c:"var(--oak)",l:"Ayudas"},{v:T.caeNet,c:"var(--ochre)",l:"CAE"},{v:Math.max(0,T.total-T.ayuda-T.caeNet),c:"var(--slate)",l:"Préstamo"}];
     document.getElementById("planBar").innerHTML=parts.map(function(p){return '<div style="width:'+(T.total?p.v/T.total*100:0)+'%;background:'+p.c+'"></div>';}).join("");
     document.getElementById("planLegend").innerHTML=parts.map(function(p){return '<span><i style="background:'+p.c+'"></i>'+p.l+' '+fn(T.total?p.v/T.total*100:0)+' %</span>';}).join("");
     var cm=T.n?T.cuota/T.n:0, sm=T.n?T.saving/12/T.n:0;
-    if(!T.n){document.getElementById("planCompare").innerHTML='<div class="box big"><span class="eyebrow">Con estos supuestos</span><b class="num" style="color:var(--brick)">No compensa en ninguna vivienda</b></div>';}
+    if(!T.n){document.getElementById("planCompare").innerHTML='<div class="box big"><span class="eyebrow">Con estos supuestos</span><b class="num" style="color:var(--brick)">No resulta rentable en ninguna vivienda</b></div>';}
     else document.getElementById("planCompare").innerHTML=
       '<div class="box"><span class="eyebrow">Cuota media por socio</span><b class="num">'+fe(cm)+'/mes</b><small style="color:var(--muted)">durante '+anos(a.years)+'</small></div>'+
       '<div class="box"><span class="eyebrow">Ahorro medio en la factura</span><b class="num">'+fe(sm)+'/mes</b><small style="color:var(--muted)">desde el primer invierno</small></div>'+
       '<div class="box big"><span class="eyebrow">Diferencia media</span><b class="num" style="color:var(--oak)">+'+fe(sm-cm)+'/mes</b><small style="color:var(--muted)">en cada una de estas viviendas el ahorro cubre la cuota</small></div>';
-    document.getElementById("planOut").textContent=T.out.length?("Quedan fuera "+T.out.length+" viviendas en las que, con estos supuestos, la cuota supera el ahorro ("+T.out.map(lbl).join(", ")+"). Podrían entrar con menos obras o con un plazo más largo."):"Con estos supuestos compensa en todas las viviendas con obras.";
+    document.getElementById("planOut").textContent=T.out.length?("Quedan fuera "+T.out.length+" viviendas en las que, con estos supuestos, la cuota supera el ahorro ("+T.out.map(lbl).join(", ")+"). Ninguna combinación de obras resulta rentable en "+T.out.filter(function(h){return !anyPays(h,a);}).length+" de ellas; podrían entrar con más ayuda o con un plazo más largo."):"Con estos supuestos resulta rentable en todas las viviendas con obras.";
   }
 
   // ---------- 4. CAE ----------
@@ -534,7 +535,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
       '<tr><td>Ingreso neto estimado por CAE</td><td class="n">'+fe(T.caeNet)+'</td></tr>'+
       '<tr><td>Préstamo a la comunidad ('+fn(a.rate*100,2)+' %, '+anos(a.years)+')</td><td class="n">'+fe(T.fin)+'</td></tr>'+
       '<tr><td>Préstamo puente hasta cobrar ayudas y CAE</td><td class="n">'+fe(T.bridge)+'</td></tr>'+
-      '<tr><td><b>Financiación necesaria al empezar</b></td><td class="n"><b>'+fe(T.fin+T.bridge)+'</b></td></tr>'+
+      '<tr><td><b>Financiación necesaria, con los intereses del puente</b></td><td class="n"><b>'+fe(T.fin+T.bridge)+'</b></td></tr>'+
       '<tr><td>Cuota media por socio</td><td class="n">'+fe(cm)+'/mes</td></tr>'+
       '<tr><td>Ahorro medio en la factura</td><td class="n">'+fe(sm)+'/mes</td></tr>'+
       '</tbody></table></div>'+
@@ -609,10 +610,10 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
   function renderSearch(submitted){
     var q=norm(document.getElementById("ceQuery").value), out=document.getElementById("ceResult");
     document.getElementById("loadArea").hidden=true; setLoaded(false);
-    if(!q){out.innerHTML=submitted?'<div class="ficha" style="border-left-color:var(--muted)"><b>Escribe el nombre, el NIF o el municipio de la comunidad</b></div>':"";return;}
+    if(!q){out.innerHTML=submitted?'<div class="ficha" style="border-top-color:var(--muted)"><b>Escribe el nombre, el NIF o el municipio de la comunidad</b></div>':"";return;}
     var hit=q.length>=3&&("comunidadenergeticadenavalcierzo".indexOf(q)>=0||"navalcierzo".indexOf(q)>=0||q==="f99000001");
     if(!hit){
-      out.innerHTML='<div class="ficha" style="border-left-color:var(--muted)"><b>No aparece en las listas públicas</b><span style="font-size:14px">Se puede dar de alta a mano.</span>'+
+      out.innerHTML='<div class="ficha" style="border-top-color:var(--muted)"><b>No aparece en las listas públicas</b><span style="font-size:14px">Se puede dar de alta a mano.</span>'+
         '<form class="manual" id="manual"><input aria-label="Nombre" placeholder="Nombre de la comunidad" required><input aria-label="NIF" placeholder="NIF"><input aria-label="Dirección de la instalación" placeholder="Dirección de la instalación"><input aria-label="CAU" placeholder="Código de autoconsumo (CAU)"><button class="btn solid" type="submit">Dar de alta</button></form></div>';
       document.getElementById("manual").addEventListener("submit",function(e){e.preventDefault();this.outerHTML='<span style="font-size:14px">Alta guardada. El siguiente paso es subir la lista de socios del acuerdo de reparto.</span>';});
       return;
@@ -622,7 +623,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
       '<dt>Municipio</dt><dd>Navalcierzo, 1.180 habitantes</dd>'+
       '<dt>Ayuda IDAE</dt><dd>Beneficiaria de CE Implementa: autoconsumo compartido</dd>'+
       '<dt>Instalación</dt><dd>Cubierta del polideportivo, 100 kWp, situada en el Catastro</dd></dl>'+
-      '<div class="srcs">Fuentes: listado del Observatorio Energía Común, visor de comunidades del IDAE, registro de cooperativas y Catastro.</div>'+
+      '<div class="srcs">En uso real: listado del Observatorio Energía Común, visor de comunidades del IDAE, registro de cooperativas y Catastro.</div>'+
       '<button class="btn solid" type="button" id="ceLoad">Cargar esta comunidad</button></div>';
     document.getElementById("ceLoad").addEventListener("click",function(){document.getElementById("loadArea").hidden=false;setLoaded(true);runLoad();document.getElementById("loadSteps").scrollIntoView({behavior:"smooth",block:"start"});});
   }
@@ -639,10 +640,15 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
     var h=sec.querySelector(":scope > h2");if(h)h.insertAdjacentElement("afterend",p);else sec.insertBefore(p,sec.firstChild);});
 
   var render={cargar:function(){renderCargar(7);},socios:renderSocios,vivienda:renderVivienda,plan:renderPlan,cae:renderCae,asamblea:renderSheet};
+  (function(){var tabs=[].slice.call(document.querySelectorAll("#tabs button"));
+    tabs.forEach(function(b){b.id="tab-"+b.dataset.v;b.setAttribute("aria-controls","v-"+b.dataset.v);document.getElementById("v-"+b.dataset.v).setAttribute("aria-labelledby",b.id);});
+    document.getElementById("tabs").addEventListener("keydown",function(e){var i=tabs.indexOf(document.activeElement);if(i<0)return;
+      var j=e.key==="ArrowRight"?i+1:e.key==="ArrowLeft"?i-1:e.key==="Home"?0:e.key==="End"?tabs.length-1:null;if(j===null)return;
+      e.preventDefault();j=(j+tabs.length)%tabs.length;go(tabs[j].dataset.v);tabs[j].focus();});})();
   function go(v,noHash){
     if(views.indexOf(v)<0)v="cargar";
     views.forEach(function(x){document.getElementById("v-"+x).hidden=x!==v;});
-    document.querySelectorAll("#tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.v===v?"true":"false");});
+    document.querySelectorAll("#tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.v===v?"true":"false");b.tabIndex=b.dataset.v===v?0:-1;});
     render[v]();
     if(!noHash&&location.hash!=="#"+v){try{history.replaceState(null,"","#"+v);}catch(e){location.hash=v;}}
     window.scrollTo(0,0);
