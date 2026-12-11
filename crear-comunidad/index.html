@@ -148,7 +148,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
       <div class="eyebrow">RetroFin</div>
       <h1>Montar una comunidad energética</h1>
     </div>
-    <div class="meta">herramienta para oficinas<br>de transformación comunitaria</div>
+    <div class="meta" title="Solo pueden usar el nombre de oficina de transformación comunitaria las que cumplan los requisitos del Real Decreto 1065/2026 (art. 17.2), que una orden ministerial debe desarrollar (art. 16.3).">herramienta para oficinas<br>de transformación comunitaria</div>
   </header>
 
   <nav role="tablist" id="tabs">
@@ -195,7 +195,8 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
     <h2>Quién puede ser socio</h2>
     <p class="lead">Quien quiere participar se apunta en un formulario de la oficina, y RetroFin comprueba dos distancias.</p>
     <p class="lead">Para ser socio, el Real Decreto 1065/2026 admite en un municipio de este tamaño el propio municipio y los municipios vecinos a menos de 25 km, hasta 50.000 habitantes entre todos. Navalcierzo y Casas de Cierzo suman 1.820.</p>
-    <p class="lead">Recibir energía de las cubiertas exige estar a menos de 2 km de ellas, el límite del autoconsumo colectivo, que falta confirmar en la norma vigente.</p>
+    <p class="lead">Los municipios vecinos tienen que lindar con el del proyecto, o enlazar con él a través de otros municipios de la comunidad, y los 25 km se miden hasta su término municipal (art. 4.1.a). Cada socio necesita además un vínculo con el municipio: un inmueble, su residencia habitual, su domicilio social o un punto de suministro. La demo no comprueba estas dos condiciones.</p>
+    <p class="lead">Recibir energía de las cubiertas exige estar a menos de 5 km de ellas, medidos entre contadores: es el límite del autoconsumo colectivo para fotovoltaica de hasta 5 MW conectada a la red (Real Decreto 244/2019, art. 3.g).</p>
     <div class="figs" id="intFigs"></div>
     <div class="table-wrap"><table>
       <thead><tr><th>Interesado</th><th class="hide-sm">Municipio</th><th class="n">Consumo al año</th><th>Socio y reparto</th></tr></thead>
@@ -207,7 +208,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
   <!-- 2 -->
   <section class="panel" id="v-instalacion" role="tabpanel" hidden>
     <h2>Tamaño y reparto</h2>
-    <p class="lead">Con las cubiertas elegidas y el consumo de los socios, RetroFin estima cuánta energía consumen los socios mientras se produce y propone los coeficientes del acuerdo de reparto, en proporción al consumo de cada socio en horas de sol. Los socios de fuera de los 2 km no entran en el reparto.</p>
+    <p class="lead">Con las cubiertas elegidas y el consumo de los socios, RetroFin estima cuánta energía consumen los socios mientras se produce y propone los coeficientes del acuerdo de reparto, en proporción al consumo de cada socio en horas de sol. Los socios de fuera de los 5 km no entran en el reparto.</p>
     <p class="foot">Los paneles solo producen de día, y buena parte del consumo de una casa es de noche. Por eso puede sobrar energía a mediodía aunque los socios consuman en total más de lo que se produce. Ese excedente se vierte a la red y se cobra a bajo precio. El kWp mide la potencia de los paneles.</p>
     <div class="figs" id="instFigs"></div>
     <div>
@@ -231,6 +232,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
       <div class="legend" id="finLegend" style="margin-top:6px"></div>
     </div>
     <div class="compare" id="finCompare"></div>
+    <p class="foot">El resultado depende de la ayuda, del precio del excedente y de cuánta energía se consume mientras se produce, y ninguno de los tres está confirmado. Se muestra un intervalo, sin restar la entrada de 150 €.</p>
     <div class="vecino" id="vecBox">
       <h3>Lo que ve un vecino</h3>
       <div class="filters"><label for="vecSel">Vivienda</label><select id="vecSel"></select></div>
@@ -313,7 +315,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
   people.push({name:"Vivienda, Camino del Molino 2",type:"viv",town:"Peñaluenga",km:31,kwh:3100,heat:"Gasóleo",x:CX+168,y:CY-120});
   [["Panadería",22000],["Bar de la plaza",18000],["Taller mecánico",9000]].forEach(function(b){var ang=r()*Math.PI*2,d=10+r()*25;people.push({name:b[0],type:"neg",town:"Navalcierzo",km:0,kwh:b[1],x:CX+Math.cos(ang)*d,y:CY+Math.sin(ang)*d*0.85});});
   people.push({name:"Ayuntamiento (edificios municipales)",type:"ayto",town:"Navalcierzo",km:0,kwh:40000,x:192,y:188});
-  people.forEach(function(p){p.ok=p.km<=25;p.rep=p.ok&&p.km<=2;});
+  people.forEach(function(p){p.ok=p.km<=25;p.rep=p.ok&&p.km<=5;});
   var members=function(){return people.filter(function(p){return p.ok;});};
   var SIM=0.7;
 
@@ -346,8 +348,8 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
     people.forEach(function(p){if(p.town!=="Navalcierzo")return;el("circle",{cx:p.x.toFixed(1),cy:p.y.toFixed(1),r:3.2,fill:"var(--ochre)",opacity:p.ok?0.9:0.35},svg);});
     var SR=roofs.filter(function(x){return x.sel;});
     if(SR.length){var mx=SR.reduce(function(s,x){return s+x.x;},0)/SR.length,my=SR.reduce(function(s,x){return s+x.y;},0)/SR.length;
-      el("circle",{cx:mx.toFixed(1),cy:my.toFixed(1),r:150,fill:"var(--oak)","fill-opacity":0.06,stroke:"var(--oak)","stroke-dasharray":"5 4","stroke-width":1.2},svg);
-      var lt=el("text",{x:mx.toFixed(1),y:Math.min(354,my+166).toFixed(1),"text-anchor":"middle"},svg);lt.textContent="2 km: reciben energía";}
+      el("circle",{cx:mx.toFixed(1),cy:my.toFixed(1),r:375,fill:"var(--oak)","fill-opacity":0.06,stroke:"var(--oak)","stroke-dasharray":"5 4","stroke-width":1.2},svg);
+      var lt=el("text",{x:mx.toFixed(1),y:Math.min(354,my+166).toFixed(1),"text-anchor":"middle"},svg);lt.textContent="Todo el mapa está a menos de 5 km: reciben energía";}
     roofs.forEach(function(x){var g=el("g",{},svg);var tt=el("title",{},g);tt.textContent=x.name+", "+x.kwp+" kWp";
       el("rect",{x:x.x-7,y:x.y-5,width:14,height:10,fill:x.sel?"var(--slate)":"var(--surface)",stroke:"var(--slate)","stroke-width":1.5},g);});
     var o1=el("text",{x:348,y:40,"text-anchor":"end"},svg); o1.textContent="Casas de Cierzo, 14 km: 3 interesados →";
@@ -392,7 +394,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
     var M=members(), out=people.filter(function(p){return !p.ok;});
     var cnt=function(t){return M.filter(function(p){return p.type===t;}).length;};
     var RP=M.filter(function(p){return p.rep;});
-    document.getElementById("intFigs").innerHTML=fig(people.length,"interesados")+fig(M.length,"pueden ser socios","key")+fig(RP.length,"reciben energía, a menos de 2 km")+fig(cnt("viv"),"viviendas")+fig(cnt("neg")+cnt("ayto"),cnt("neg")+" negocios y el ayuntamiento")+fig(out.length,"fuera de los 25 km","bad");
+    document.getElementById("intFigs").innerHTML=fig(people.length,"interesados")+fig(M.length,"pueden ser socios","key")+fig(RP.length,"reciben energía, a menos de 5 km")+fig(cnt("viv"),"viviendas")+fig(cnt("neg")+cnt("ayto"),cnt("neg")+" negocios y el ayuntamiento")+fig(out.length,"fuera de los 25 km","bad");
     var rk=function(p){return p.rep?2:(p.ok?1:0);};var rows=people.slice().sort(function(x,y){return rk(x)===rk(y)?(y.kwh-x.kwh):(rk(x)-rk(y));});
     var shown=showAll?rows:rows.slice(0,10);
     document.getElementById("intBody").innerHTML=shown.map(function(p){
@@ -414,7 +416,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
     document.getElementById("instLegend").innerHTML=parts.map(function(p){return '<span><i style="background:'+p.c+'"></i>'+p.l+' '+fn(c.prod?p.v/c.prod*100:0)+' %</span>';}).join("");
     document.getElementById("coefBody").innerHTML=["viv","neg","ayto"].map(function(t){var g=c.RP.filter(function(p){return p.type===t;});var co=g.reduce(function(s,p){return s+p.coef;},0),sv=g.reduce(function(s,p){return s+p.sav;},0);
       return '<tr><td>'+TYPES[t].name+'</td><td class="n">'+g.length+'</td><td class="n">'+fn(co*100,1)+' %</td><td class="n">'+fe(g.length?sv/g.length:0)+'</td></tr>';}).join("")+
-      (c.M.length>c.RP.length?'<tr><td>Socios a más de 2 km, sin reparto</td><td class="n">'+(c.M.length-c.RP.length)+'</td><td class="n">0 %</td><td class="n">0 €</td></tr>':'');
+      (c.M.length>c.RP.length?'<tr><td>Socios a más de 5 km, sin reparto</td><td class="n">'+(c.M.length-c.RP.length)+'</td><td class="n">0 %</td><td class="n">0 €</td></tr>':'');
   }
 
   // ---------- 3 ----------
@@ -470,7 +472,9 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px}
       ["wait","Permisos de acceso y conexión con la distribuidora, necesarios con más de 15 kW de excedentes","Pendiente"],
       ["wait","Código de autoconsumo (CAU), el número que identifica la instalación ante la distribuidora","Pendiente"],
       ["wait","Notificación del acuerdo de reparto a la distribuidora","Pendiente"],
-      ["wait","Inscripción en el registro de autoconsumo de la comunidad autónoma","Pendiente"]];
+      ["wait","Inscripción en el registro de autoconsumo de la comunidad autónoma","Pendiente"],
+      ["wait","Gestor de autoconsumo, que puede firmar y tramitar por todos los socios (Real Decreto 244/2019)","Por decidir si se nombra"],
+      ["wait","Permanencia mínima de un mes en el acuerdo de reparto (Real Decreto 244/2019)","Incluir en el borrador"]];
     document.getElementById("consList").innerHTML=items.map(function(x){var ic=x[0]==="ok"?"✓":(x[0]==="part"?"◐":"○");
       return '<li><span class="st '+x[0]+'">'+ic+'</span><span><b>'+esc(x[1])+'</b><small>'+esc(x[2])+'</small></span></li>';}).join("");
   }
